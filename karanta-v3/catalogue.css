@@ -1,0 +1,346 @@
+.catalog .banner {
+  background:
+    linear-gradient(90deg, #0a3026 5%, #0a3026d9 35%, #0a302610 80%),
+    url(media/I03.webp) center 46% / cover;
+  color: white;
+  padding: 28px 0 94px;
+  min-height: 290px;
+}
+.banner .label,
+.maj .label {
+  color: var(--gold);
+}
+.banner h1 {
+  font-size: clamp(38px, 4vw, 60px);
+  margin: 14px 0;
+  max-width: 780px;
+}
+.banner p {
+  margin: 0;
+}
+.banner a,
+.start,
+.spaceLink,
+.fact,
+.qaInfo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.banner a {
+  width: fit-content;
+  color: white;
+  font-size: 14px;
+  min-height: 44px;
+  margin-bottom: 12px;
+}
+.catalog .artI09 {
+  background-image:
+    linear-gradient(90deg, #0a3026, #0a302690 55%, transparent),
+    url(media/I09.webp);
+  background-position: 50% 20%;
+}
+.catalogGrid {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 28px;
+  margin-top: -58px;
+  align-items: start;
+}
+.list,
+.maj,
+.sheet {
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--paper);
+  padding: 30px;
+}
+.maj {
+  padding: 0;
+  background: var(--green);
+  color: white;
+}
+.maj > img {
+  width: 100%;
+  height: 258px;
+  object-fit: cover;
+}
+.maj > div {
+  padding: 30px;
+}
+.maj h2 {
+  color: white;
+  margin-top: 12px;
+}
+.maj a {
+  margin-top: 42px;
+}
+.start {
+  display: none;
+}
+.catalog h2 {
+  font-size: 28px;
+  margin: 20px 0;
+}
+.catalog .filters {
+  gap: 8px;
+}
+.catalog .filters button,
+.switch button {
+  border: 1px solid #d5d5c7;
+  border-radius: 28px;
+  padding: 0 20px;
+  font-size: 14px;
+}
+.catalog .filters [aria-pressed="true"],
+.switch [aria-pressed="true"] {
+  color: white;
+  background: var(--green);
+}
+.courseCard {
+  display: flex;
+  align-items: center;
+  background: #f8f5ed;
+  border-radius: 14px;
+  padding: 13px 20px;
+  gap: 20px;
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+}
+.courseCard img {
+  width: 20%;
+  height: 86px;
+  object-fit: cover;
+  object-position: 50% 27%;
+  border-radius: 9px;
+}
+.script {
+  display: none;
+}
+.courseCard:hover,
+.list > .courseCard:first-of-type,
+.list > h2 + .courseCard {
+  background: var(--mint);
+}
+.courseCard b {
+  display: block;
+  font-size: 18px;
+  margin: 3px 0;
+}
+.courseCard small:last-child {
+  font-weight: 500;
+  color: #52675f;
+}
+.courseCard svg,
+.spaceLink svg {
+  margin-left: auto;
+}
+.qaList {
+  margin-top: 28px;
+  border-top: 1px solid var(--line);
+  padding-top: 22px;
+}
+.qaInfo,
+.spaceLink {
+  justify-content: space-between;
+  font-size: 14px;
+  min-height: 48px;
+}
+.spaceLink {
+  margin-top: 20px;
+}
+.sheet {
+  max-width: 780px;
+  margin: -58px auto 0;
+}
+.sheet .row,
+.sheet .btn,
+.sheet h3 {
+  margin: 20px 0;
+}
+.badges {
+  text-align: center;
+  font-size: 14px;
+  font-weight: 800;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 20px;
+}
+.sheet h2 {
+  margin-bottom: 14px;
+}
+.fact {
+  font-size: 14px;
+}
+.switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+.switch button {
+  padding: 0 14px;
+}
+.localProfile {
+  display: block;
+  margin: 16px 0;
+  font-size: 14px;
+}
+.simple .inside > .btn {
+  margin-top: 14px;
+}
+@media (min-width: 768px) {
+  .catalogGrid .list {
+    padding: 24px;
+  }
+  .catalog:has(.catalogGrid) .banner a {
+    display: none;
+  }
+  .catalog:has(.catalogGrid) .banner {
+    padding-top: 64px;
+  }
+}
+@media (max-width: 1050px) {
+  .catalogGrid {
+    grid-template-columns: 1.3fr 1fr;
+    gap: 16px;
+  }
+  .catalog .filters button {
+    padding: 0 15px;
+  }
+  .courseCard {
+    padding: 10px;
+    gap: 12px;
+  }
+  .courseCard b {
+    font-size: 16px;
+  }
+  .courseCard img {
+    height: 68px;
+  }
+  .maj > div {
+    padding: 20px;
+  }
+  .maj > img {
+    height: 190px;
+  }
+}
+@media (max-width: 767px) {
+  .catalogGrid {
+    display: block;
+    margin-top: -30px;
+  }
+  .list {
+    background: transparent;
+    padding: 0;
+    overflow: visible;
+  }
+  .catalog .banner {
+    padding: 8px 0 65px;
+    min-height: 194px;
+  }
+  .catalog:has(.catalogGrid) .banner {
+    background:
+      linear-gradient(#0a3026b0, #0a3026b0),
+      url(media/I18.webp) center/300px;
+  }
+  .banner h1 {
+    font-size: 33px;
+    max-width: 275px;
+    line-height: 1.08;
+  }
+  .banner a {
+    margin: 0 0 12px;
+  }
+  .banner p {
+    font-size: 14px;
+  }
+  .catalog:has(.catalogGrid) .banner .label,
+  .letters,
+  .courseCard img {
+    display: none;
+  }
+  .start {
+    display: flex;
+    min-height: 56px;
+    background: var(--paper);
+    justify-content: center;
+    border-radius: 14px;
+    margin-bottom: 18px;
+    font-size: 14px;
+  }
+  .filters {
+    flex-wrap: nowrap;
+  }
+  .catalog h2 {
+    font-size: 23px;
+  }
+  .courseCard {
+    background: var(--paper);
+    padding: 11px;
+    border: 1px solid var(--line);
+    gap: 12px;
+    border-radius: 16px;
+  }
+  .list > h2 + .courseCard {
+    background: var(--paper);
+  }
+  .script {
+    display: grid;
+    place-items: center;
+    min-width: 60px;
+    height: 68px;
+    background: #eddab8;
+    border-radius: 10px;
+    font-size: 25px;
+  }
+  .list > h2 + .courseCard .script {
+    background: var(--green);
+    color: var(--gold);
+  }
+  .courseCard:nth-child(odd) .script {
+    background: #c9e2d7;
+  }
+  .courseCard .label {
+    font-size: 10px;
+  }
+  .courseCard small:last-child {
+    font-size: 12px;
+  }
+  .courseCard b {
+    font-size: 15px;
+  }
+  .maj {
+    margin-top: 26px;
+  }
+  .sheet {
+    margin: -32px var(--gutter) 0;
+    padding: 16px;
+  }
+  .badges {
+    font-size: 12px;
+  }
+  .catalog .filters button {
+    font-size: 13px;
+    padding: 0 13px;
+  }
+  .spaceLink {
+    background: var(--paper);
+    padding: 12px;
+    border-radius: 14px;
+  }
+  .sheet .row {
+    padding: 10px;
+  }
+}
+@media (max-width: 355px) {
+  .catalog .filters {
+    gap: 4px;
+  }
+  .catalog .filters button {
+    padding: 0 10px;
+  }
+  .script {
+    min-width: 48px;
+    font-size: 21px;
+  }
+}

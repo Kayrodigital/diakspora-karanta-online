@@ -21,6 +21,29 @@ import {
   Circle,
 } from "lucide-react";
 import "./theme.css";
+import { Catalogue, clearCatalogue } from "./catalogue";
+const profiles = ["Visiteur", "Aminata", "Moussa"];
+let person = 0;
+try {
+  person = Math.max(
+    0,
+    profiles.indexOf(sessionStorage.getItem("karanta:qa:person") || ""),
+  );
+} catch {}
+const scoped = (k: string) =>
+  person ? "local-profile-" + person + ":" + k : k;
+function changePerson(i: number) {
+  person = i;
+  clearCatalogue();
+  try {
+    sessionStorage.setItem("karanta:qa:person", profiles[i]);
+  } catch {}
+}
+function isCatalogue(page: string) {
+  return /^(apprendre|decouverte|cours\/[a-f0-9-]+|lecture\/[a-f0-9-]+)$/.test(
+    page,
+  );
+}
 const tabs = [
   ["accueil", "Accueil", House],
   ["apprendre", "Apprendre", BookOpen],
@@ -39,11 +62,12 @@ const course = {
 const books = ["An-Nahw Al-Wadih", "Mukhtasar Al-Akhdari", "Tafsir du Coran"];
 const labels = [
   "Grammaire arabe · Imam Ba",
-  "Fiqh malikite · 57 leçons",
+  "Fiqh malikite · En diakanké",
   "Lecture commentée",
 ];
 const memory: Record<string, string> = {};
 function saved(k: string) {
+  k = scoped(k);
   try {
     return localStorage.getItem("karanta:demo:v3:" + k) ?? memory[k] ?? "";
   } catch {
@@ -51,6 +75,7 @@ function saved(k: string) {
   }
 }
 function save(k: string, v: string) {
+  k = scoped(k);
   memory[k] = v;
   try {
     localStorage.setItem("karanta:demo:v3:" + k, v);
@@ -76,7 +101,9 @@ function useSaved(k: string) {
 }
 function Nav({ page }: { page: string }) {
   return (
-    <header className={page === "seance" ? "lessonHeader" : ""}>
+    <header
+      className={page === "seance" || isCatalogue(page) ? "lessonHeader" : ""}
+    >
       <div className="wrap bar">
         <a href="#accueil">
           <img className="logo" src="media/logo.webp" alt="Diakspora Karanta" />
@@ -90,7 +117,12 @@ function Nav({ page }: { page: string }) {
               key={k}
               href={"#" + k}
               aria-current={
-                (page === "seance" || page === "alphabet"
+                (isCatalogue(page) ||
+                page === "classe" ||
+                page.startsWith("livre") ||
+                page === "tajwid" ||
+                page === "seance" ||
+                page === "alphabet"
                   ? "apprendre"
                   : page) === k
                   ? "page"
@@ -172,7 +204,7 @@ function Home() {
         <div className="cards">
           {[
             ["I08", "Alphabet arabe", "Je découvre les lettres", "alphabet"],
-            ["I09", "Compréhension", "Je lis déjà en arabe", "seance"],
+            ["I09", "Compréhension", "Je lis déjà en arabe", "decouverte"],
             ["I05", "Majliss", "J’écoute les assises", "majliss"],
           ].map(([img, t, d, k]) => (
             <a href={"#" + k} key={k}>
@@ -196,7 +228,7 @@ function Home() {
             glyph="ع"
             title="Je lis déjà, je veux comprendre"
             sub="Compréhension"
-            to="seance"
+            to="decouverte"
           />
           <Row
             glyph="ت"
@@ -210,7 +242,12 @@ function Home() {
             <small className="label">Apprendre</small>
             <h2>Les cours à découvrir</h2>
             {books.map((t, i) => (
-              <Row key={t} title={t} sub={labels[i]} to={"livre" + i} />
+              <Row
+                key={t}
+                title={t}
+                sub={labels[i] + " · À venir"}
+                to={"livre" + i}
+              />
             ))}
           </div>
           <div>
@@ -569,6 +606,7 @@ function Session() {
           </div>
           <Tools />
           <div id="plan">
+            <Row title="Retour au catalogue" to="apprendre" />
             <small className="label">Sommaire de la séance</small>
             {["Écouter la phrase", "Comprendre le sens", "Mes outils"].map(
               (t, i) => (
@@ -637,7 +675,7 @@ function Simple({
 }
 function Other({ page }: { page: string }) {
   const [letter, set] = useState(""),
-    [filter, change] = useState("Tous");
+    [selected, selectProfile] = useState(person);
   if (page === "alphabet")
     return (
       <Simple title="Repérer le bâ’" img="I08">
@@ -659,75 +697,78 @@ function Other({ page }: { page: string }) {
               ? "Cherchez un point sous la lettre."
               : "Observez la place des points."}
         </p>
-        <Row title="Comprendre une phrase" to="seance" />
-      </Simple>
-    );
-  if (page === "apprendre")
-    return (
-      <Simple title="Apprendre" img="I03">
-        <div className="filters">
-          {["Tous", "En solo", "En classe"].map((t) => (
-            <button
-              key={t}
-              aria-pressed={t === filter}
-              onClick={() => change(t)}
-            >
-              {t}
-            </button>
-          ))}
-        </div>
-        {filter !== "En classe" && (
-          <>
-            <Row
-              title={course.method}
-              sub="Arabe littéraire · Séance découverte"
-              to="seance"
-            />
-            <Row title="Alphabet arabe" to="alphabet" />
-          </>
-        )}
-        {filter !== "En solo" &&
-          books.map((t, i) => (
-            <Row key={t} title={t} sub={labels[i]} to={"livre" + i} />
-          ))}
+        <Row title="Comprendre une phrase" to="decouverte" />
+        <Row title="Retour au catalogue" to="apprendre" />
       </Simple>
     );
   if (page === "espace")
     return (
       <Simple title="Mon apprentissage" img="I08">
-        <p>Vos essais sont conservés dans ce navigateur uniquement.</p>
-        <Row
-          title={course.method}
-          sub={
-            saved("status") === "completed"
-              ? "Terminée · En autonomie"
-              : saved("status")
-                ? "Reprendre la séance"
-                : "Commencer"
-          }
-          to="seance"
-        />
-        {saved("bookmark") && <p>★ Séance ajoutée à vos favoris</p>}
-        <Notes />
+        <div key={selected}>
+          <small className="label">Profils de démonstration</small>
+          <div className="switch">
+            {profiles.map((name, i) => (
+              <button
+                key={i}
+                aria-pressed={i === selected}
+                onClick={() => {
+                  changePerson(i);
+                  selectProfile(i);
+                }}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+          <p className="localProfile">
+            Les notes et les essais de {profiles[selected]} restent sur cet
+            appareil. Ces profils fictifs sont accessibles à toute personne
+            utilisant ce navigateur.
+          </p>
+          <Row title="Explorer les cours" to="apprendre" />
+          {saved("lastQA") && (
+            <Row
+              title="Revoir la présentation QA"
+              sub="Lecture repérée sur cet appareil"
+              to={"lecture/" + saved("lastQA")}
+            />
+          )}
+          <Row
+            title={course.method}
+            sub={
+              saved("status") === "completed"
+                ? "Terminée · En autonomie"
+                : saved("status")
+                  ? "Reprendre la séance"
+                  : "Commencer"
+            }
+            to="seance"
+          />
+          {saved("bookmark") && <p>★ Séance ajoutée à vos favoris</p>}
+          <Notes />
+        </div>
       </Simple>
     );
   const book = Number(page.slice(-1));
   const [title, img, desc] =
-    page === "majliss"
-      ? [
-          "Majliss",
-          "I05",
-          "Retrouvez les assises de Kandialon et les enseignements des professeurs du village.",
-        ]
-      : page === "boutique"
-        ? ["La librairie", "I13", books.join(" · ")]
-        : page === "tajwid"
-          ? ["Tajwid", "I10", "Améliorer ma récitation"]
-          : [books[book], "I03", labels[book]];
+    page === "classe"
+      ? ["Lecture arabe", "I07", "Cours en groupe avec un professeur."]
+      : page === "majliss"
+        ? [
+            "Majliss",
+            "I05",
+            "Retrouvez les assises de Kandialon et les enseignements des professeurs du village.",
+          ]
+        : page === "boutique"
+          ? ["La librairie", "I13", books.join(" · ")]
+          : page === "tajwid"
+            ? ["Tajwid", "I10", "Améliorer ma récitation"]
+            : [books[book], "I03", labels[book]];
   return (
     <Simple title={title} img={img}>
       <p>{desc}</p>
       <p>Ce parcours sera proposé dans une prochaine version de la maquette.</p>
+      <Row title="Retour au catalogue" to="apprendre" />
       <Row title="Essayer la séance disponible" to="seance" />
     </Simple>
   );
@@ -753,9 +794,16 @@ function App() {
     <>
       <Nav page={page} />
       <main tabIndex={-1} key={page}>
-        {page === "seance" ? (
+        {isCatalogue(page) ? (
+          <Catalogue
+            page={page}
+            profile={profiles[person]}
+            read={saved}
+            write={save}
+          />
+        ) : page === "seance" ? (
           <Session />
-        ) : /^(apprendre|alphabet|majliss|boutique|livre[012]|tajwid|espace)$/.test(
+        ) : /^(classe|alphabet|majliss|boutique|livre[012]|tajwid|espace)$/.test(
             page,
           ) ? (
           <Other page={page} />
@@ -764,7 +812,7 @@ function App() {
         )}
       </main>
       <footer>
-        Karanta V3 · Prévisualisation indépendante · Données locales
+        Karanta V3 · Catalogue QA · Progression locale
         {page === "seance" ? " · Voix de synthèse" : ""}
       </footer>
     </>
