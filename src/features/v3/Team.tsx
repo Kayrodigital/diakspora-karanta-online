@@ -1,3 +1,5 @@
+import {adminCall} from "./platform/admin"
+import {Admin,TeacherQueue} from "./Admin"
 import {useEffect,useState} from "react"
 import {Link,useNavigate} from "@tanstack/react-router"
 import {useQueryClient} from "@tanstack/react-query"
@@ -64,6 +66,7 @@ function Editor({work,b,act}:{work:Workspace,b:BookDraft,act:Action}){
  </>
 }
 export function Team(){
+ const [admin,manage]=useState(false)
  const navigate=useNavigate(),cache=useQueryClient()
  const [work,set]=useState<Workspace>(),[selected,select]=useState(""),[tab,show]=useState(0),[busy,lock]=useState(false),[error,fail]=useState(""),[msg,notify]=useState("")
  const b=work?.books.find(x=>x.id===selected)
@@ -72,10 +75,12 @@ export function Team(){
  authClient.auth.getUser().then(async r=>{
  if(!live)return
  if(!r.data.user){void navigate({to:"/v3/connexion",replace:true});return}
+ const right=await adminCall<{admin:boolean}>("access").catch(()=>null)
+ if(right?.admin){if(live)manage(true);return}
  const result=await teamCall()
  if(live)set(result)
  }).catch(()=>{if(live)fail("Accès équipe indisponible. Vérifiez votre connexion ou votre affectation.")})
- const {data}=authClient.auth.onAuthStateChange(e=>{if(e==="SIGNED_OUT"&&live){set(undefined);void navigate({to:"/v3/connexion",replace:true})}})
+ const {data}=authClient.auth.onAuthStateChange(e=>{if(e==="SIGNED_OUT"&&live){manage(false);set(undefined);void navigate({to:"/v3/connexion",replace:true})}})
  return ()=>{live=false;data.subscription.unsubscribe()}
  },[navigate])
  async function act(op:string,payload:Params={}){
@@ -97,6 +102,7 @@ export function Team(){
  return saved
  }finally{lock(false)}
  }
+ if(admin)return <Admin/>
  const teacher=work?.role==="teacher"
  return <div className="team">
  <div className="teamHead"><div><small className="label">Espace équipe · QA</small>
@@ -110,6 +116,7 @@ export function Team(){
  <div role="status" className="teamStatus">{busy?"Enregistrement…":msg}</div>
  <fieldset disabled={busy}>
  {b?<Editor key={b.id} work={work} b={b} act={act}/>:<>
+ {teacher&&<TeacherQueue/>}
  {teacher&&<Link className="btn full" to="/v3/classe">Mes classes et mon planning</Link>}
  {teacher&&<div className="teamTabs">{[["Cours",work.books.length],["Questions",work.questions.filter(q=>!q.items?.at(-1)?.staff).length],["À valider",work.checks.length]].map(([label,n],i)=><button key={label} aria-pressed={tab===i} onClick={()=>{show(i);notify("");fail("")}}>{i===0?<BookOpen/>:i===1?<MessagesSquare/>:<ClipboardCheck/>}{label} · {n}</button>)}</div>}
  {tab===0&&<>

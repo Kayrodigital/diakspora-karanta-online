@@ -1,3 +1,4 @@
+import {adminCall} from "./platform/admin"
 import {teamCall} from "./platform/team"
 import { journal, clock, type Study } from "./platform/study";
 import {
@@ -32,6 +33,11 @@ export function Login() {
               password: String(form.get("password")),
             });
             if (error) throw error;
+            const admin = await adminCall<{admin:boolean}>("access").catch(()=>null)
+            if(admin?.admin){
+              sessionStorage.removeItem("qa-return")
+              await navigate({to:"/v3/equipe",replace:true});return
+            }
             const access = await familyAccess();
             if (!access) {
               const staff=await teamCall().catch(()=>null)
@@ -85,7 +91,7 @@ export function Login() {
         }}
       >
         <p>
-          Utilisez uniquement un compte QA élève, parent, professeur ou assistant. Les profils de
+          Utilisez uniquement un compte QA élève, parent, professeur, assistant ou administrateur. Les profils de
           démonstration restent disponibles sans connexion.
         </p>
         <label>
