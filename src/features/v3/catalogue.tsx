@@ -1,3 +1,5 @@
+import { LearningSession, sequence } from "./LearningSession";
+import { nahou, akhdari, tajwid } from "./platform/books";
 import {
   ArrowLeft,
   BookOpen,
@@ -225,7 +227,6 @@ export function Catalogue({
   page,
   read,
   write,
-  profile,
 }: {
   page: string;
   read: (k: string) => string;
@@ -247,7 +248,7 @@ export function Catalogue({
           ? "QA indisponible. Les essais restent utilisables."
           : state === "loading"
             ? "Chargement du catalogue QA…"
-            : "Supabase QA · Lecture seule"}
+            : "Catalogue QA"}
       </span>
       <button
         aria-label="Actualiser le catalogue QA"
@@ -281,13 +282,22 @@ export function Catalogue({
                   <p>Les chapitres ne sont pas encore disponibles.</p>
                 )}
                 {b.chapters.map((c, i) => (
-                  <section key={c.id}>
-                    <small className="label">Chapitre {i + 1}</small>
-                    <h2>{c.title}</h2>
+                  <details
+                    key={c.id}
+                    open={i === 0}
+                    style={{ paddingBlock: 12 }}
+                  >
+                    <summary style={{ cursor: "pointer" }}>
+                      <small className="label">Chapitre {i + 1}</small>
+                      <strong style={{ display: "block" }}>
+                        {c.title} · {c.lessons.length} leçon
+                        {c.lessons.length === 1 ? "" : "s"}
+                      </strong>
+                    </summary>
                     {!c.lessons.length && <p>Aucune leçon publiée.</p>}
                     {c.lessons.map((l) => (
                       <div key={l.id}>
-                        <h3>{l.title}</h3>
+                        {l.title !== l.sessions[0]?.title && <h3>{l.title}</h3>}
                         {!l.sessions.length && (
                           <p>Aucune séance en accès libre.</p>
                         )}
@@ -299,11 +309,12 @@ export function Catalogue({
                           >
                             <BookOpen />
                             <div>
+                              {sequence(b).findIndex((x) => x.id === s.id) + 1}.{" "}
                               {s.title}
                               <small>
                                 {read("qa:" + s.id + ":seen")
                                   ? "Présentation lue"
-                                  : "Découvrir la séance"}
+                                  : "Ouvrir la séance"}
                                 {s.duration_minutes
                                   ? " · " + s.duration_minutes + " min"
                                   : ""}
@@ -314,7 +325,7 @@ export function Catalogue({
                         ))}
                       </div>
                     ))}
-                  </section>
+                  </details>
                 ))}
               </section>
             </div>
@@ -325,14 +336,32 @@ export function Catalogue({
               if (page === "lecture/" + s.id)
                 return (
                   <div className="catalog">
-                    <QASession
-                      read={read}
-                      write={write}
-                      book={b}
-                      chapter={c}
-                      lesson={l}
-                      session={s}
-                    />
+                    {s.lesson_resources.length ||
+                    [akhdari, nahou, tajwid].includes(b.id) ? (
+                      <>
+                        <Top
+                          title={s.title}
+                          back={"cours/" + b.id}
+                          tag={b.title}
+                        />
+                        <LearningSession
+                          key={s.id}
+                          book={b}
+                          lesson={l}
+                          chapter={c}
+                          session={s}
+                        />
+                      </>
+                    ) : (
+                      <QASession
+                        read={read}
+                        write={write}
+                        book={b}
+                        chapter={c}
+                        lesson={l}
+                        session={s}
+                      />
+                    )}
                   </div>
                 );
       }
@@ -388,6 +417,40 @@ export function Catalogue({
           </h2>
           {mode !== 2 ? (
             <>
+              {info}
+              {rows?.flatMap((d) =>
+                d.books.map((b) => {
+                  const n = sequence(b).length;
+                  return (
+                    <Card
+                      key={b.id}
+                      to={"cours/" + b.id}
+                      title={b.title}
+                      tag={d.name}
+                      detail={
+                        n +
+                        " séance" +
+                        (n === 1 ? "" : "s") +
+                        (b.id === akhdari ? " · En diakanké" : "") +
+                        (sequence(b).some((x) => x.lesson_resources.length)
+                          ? " · Gratuit"
+                          : " · Recette")
+                      }
+                      img={
+                        b.id === akhdari
+                          ? "I15"
+                          : b.id === tajwid
+                            ? "I10"
+                            : "I03"
+                      }
+                      glyph={
+                        b.id === akhdari ? "فِقْه" : b.id === nahou ? "نَحْو" : "ت"
+                      }
+                    />
+                  );
+                }),
+              )}
+              <h2>Essais et découvertes</h2>
               <Card
                 to="decouverte"
                 title="Comprendre une phrase"
@@ -415,22 +478,6 @@ export function Catalogue({
               {mode === 0 && (
                 <>
                   <Card
-                    to="livre0"
-                    title="An-Nahw Al-Wadih"
-                    tag="Grammaire arabe"
-                    detail="Imam Ba · À venir"
-                    img="I03"
-                    glyph="نَحْو"
-                  />
-                  <Card
-                    to="livre1"
-                    title="Mukhtasar Al-Akhdari"
-                    tag="Fiqh malikite"
-                    detail="En diakanké · À venir"
-                    img="I15"
-                    glyph="فِقْه"
-                  />
-                  <Card
                     to="livre2"
                     title="Tafsir du Coran"
                     tag="Tafsir"
@@ -439,35 +486,6 @@ export function Catalogue({
                     glyph="تَفْسِير"
                   />
                 </>
-              )}
-              {mode === 0 && (
-                <div className="qaList">
-                  <h3>Parcours de recette</h3>
-                  {info}
-                  {state === "ready" &&
-                    rows?.flatMap((d) =>
-                      d.books.map((b) => (
-                        <Card
-                          key={b.id}
-                          to={"cours/" + b.id}
-                          title={b.title}
-                          tag={d.name}
-                          detail={
-                            b.chapters.length +
-                            " chapitre" +
-                            (b.chapters.length === 1 ? "" : "s") +
-                            " · " +
-                            (b.level || "Découverte")
-                          }
-                          img="I03"
-                          glyph="ق"
-                        />
-                      )),
-                    )}
-                  {state === "ready" && !rows?.some((d) => d.books.length) && (
-                    <p>Aucun livre publié pour le moment.</p>
-                  )}
-                </div>
               )}
             </>
           ) : (
@@ -492,7 +510,7 @@ export function Catalogue({
             </>
           )}
           <V3Link className="spaceLink" screen="espace">
-            Mon espace · {profile}
+            Mon espace
             <ChevronRight />
           </V3Link>
         </section>

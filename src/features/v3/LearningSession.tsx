@@ -1,0 +1,306 @@
+import { useEffect, useState } from "react";
+import { Link } from "@tanstack/react-router";
+import {
+  loadProfileProgress,
+  startSessionProgress,
+  completeSessionProgress,
+} from "@/features/learning/progress-data";
+import { familyAccess, profileFor, type Family } from "./platform/access";
+import { authClient, catalogClient, organizationId } from "./platform/client";
+import type { Book, Chapter, Lesson, Session } from "./platform/catalogue";
+import { V3Link } from "./ui/Link";
+
+export const sequence = (b: Book) =>
+  b.chapters.flatMap((c) => c.lessons.flatMap((l) => l.sessions));
+export const statusLabel = {
+  in_progress: "En cours",
+  completed: "Terminée",
+  validated: "Validée par le professeur",
+};
+
+function Video({ id, title }: { id: string; title: string }) {
+  const [play, set] = useState(false);
+  return (
+    <div style={{ marginBlock: 20 }}>
+      {play ? (
+        <iframe
+          title={title}
+          style={{
+            width: "100%",
+            aspectRatio: "16 / 9",
+            border: 0,
+            borderRadius: 16,
+          }}
+          allowFullScreen
+          allow="autoplay; encrypted-media; picture-in-picture"
+          referrerPolicy="strict-origin-when-cross-origin"
+          src={"https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1"}
+        />
+      ) : (
+        <button className="btn gold full" onClick={() => set(true)}>
+          Lire la vidéo
+        </button>
+      )}
+      <a
+        className="row"
+        href={"https://www.youtube.com/watch?v=" + id}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Ouvrir sur YouTube ↗
+      </a>
+    </div>
+  );
+}
+
+async function personal(a: Family, lessonId: string, sessionId: string) {
+  const profile = profileFor(a);
+  const [progress, n] = await Promise.all([
+    loadProfileProgress(profile.id, authClient),
+    authClient
+      .from("lesson_notes")
+      .select("id,body,updated_at")
+      .eq("organization_id", organizationId)
+      .eq("lesson_id", lessonId)
+      .eq("user_id", a.own.auth_user_id!)
+      .maybeSingle(),
+  ]);
+  if (n.error) throw n.error;
+  return {
+    profile,
+    progress: progress.find((p) => p.session_id === sessionId),
+    note: n.data,
+  };
+}
+
+function Tracker({
+  a,
+  lessonId,
+  sessionId,
+}: {
+  a: Family;
+  lessonId: string;
+  sessionId: string;
+}) {
+  const [data, set] = useState<Awaited<ReturnType<typeof personal>>>(),
+    [body, edit] = useState(""),
+    [busy, lock] = useState(false),
+    [message, notify] = useState("");
+  useEffect(() => {
+    let live = true;
+    personal(a, lessonId, sessionId)
+      .then((d) => {
+        if (live) {
+          set(d);
+          edit(d.note?.body ?? "");
+        }
+      })
+      .catch(() => {
+        if (live)
+          notify("Suivi indisponible. Rechargez la page pour réessayer.");
+      });
+    return () => {
+      live = false;
+    };
+  }, [a, lessonId, sessionId]);
+  if (!data) return <p role="status">{message || "Chargement du suivi…"}</p>;
+  const { profile, progress, note } = data;
+  async function save(kind: "note" | "progress") {
+    if (!data || busy) return;
+    lock(true);
+    notify("");
+    try {
+      if (kind === "note") {
+        const fields = { body, updated_at: new Date().toISOString() };
+        const change = note
+          ? authClient
+              .from("lesson_notes")
+              .update(fields)
+              .eq("id", note.id)
+              .eq("updated_at", note.updated_at)
+          : authClient
+              .from("lesson_notes")
+              .insert({
+                ...fields,
+                organization_id: organizationId,
+                lesson_id: lessonId,
+                user_id: a.own.auth_user_id!,
+              });
+        const r = await change.select("id,body,updated_at").single();
+        if (r.error) throw r.error;
+        set({ ...data, note: r.data });
+        notify("Note enregistrée");
+      } else {
+        if (!progress)
+          await startSessionProgress(
+            { organizationId, profileId: profile.id, sessionId },
+            authClient,
+          );
+        else if (progress.status === "in_progress")
+          await completeSessionProgress(progress.id, authClient);
+        const next = (await loadProfileProgress(profile.id, authClient)).find(
+          (p) => p.session_id === sessionId,
+        );
+        if (!next) throw Error();
+        set({ ...data, progress: next });
+        notify("Progression enregistrée");
+      }
+    } catch {
+      notify(
+        "Enregistrement impossible. Copiez votre texte avant de recharger pour vérifier la dernière version.",
+      );
+    } finally {
+      lock(false);
+    }
+  }
+  return (
+    <>
+      <h2>Progression de {profile.preferred_name || profile.full_name}</h2>
+      <p>{progress ? statusLabel[progress.status] : "Non commencée"}</p>
+      {(!progress || progress.status === "in_progress") && (
+        <button
+          disabled={busy}
+          className="btn full"
+          onClick={() => save("progress")}
+        >
+          {progress ? "Terminer la séance" : "Commencer la séance"}
+        </button>
+      )}
+      <label>
+        Note privée de mon compte {profile.id !== a.own.id ? "parent" : ""}
+        <textarea
+          maxLength={10000}
+          disabled={busy}
+          value={body}
+          onChange={(e) => {
+            edit(e.target.value);
+            notify("");
+          }}
+        />
+      </label>
+      <button
+        className="btn soft"
+        disabled={busy || body === (note?.body ?? "")}
+        onClick={() => save("note")}
+      >
+        Enregistrer la note
+      </button>
+      <p role="status">
+        {busy
+          ? "Enregistrement…"
+          : message ||
+            (body !== (note?.body ?? "") ? "Note non enregistrée" : "")}
+      </p>
+      <Link
+        className="row"
+        to={a.roles.includes("parent") ? "/v3/parent" : "/v3/eleve"}
+      >
+        Mon suivi
+      </Link>
+    </>
+  );
+}
+
+export function LearningSession({
+  book,
+  chapter,
+  lesson,
+  session,
+}: {
+  book: Book;
+  chapter: Chapter;
+  lesson: Lesson;
+  session: Session;
+}) {
+  const list = sequence(book),
+    i = list.findIndex((s) => s.id === session.id);
+  const [a, set] = useState<Family | null>(),
+    [videos, show] = useState<string[]>(),
+    [failed, fail] = useState(false);
+  useEffect(() => {
+    let live = true;
+    async function load() {
+      const access = await familyAccess();
+      if (!live) return;
+      set(access);
+      const { data, error } = await (access ? authClient : catalogClient)
+        .from("lesson_resources")
+        .select("external_url")
+        .eq("organization_id", organizationId)
+        .eq("session_id", session.id)
+        .eq("resource_type", "youtube")
+        .eq("status", "active")
+        .eq("distribution_authorized", true)
+        .is("correction_activity_id", null)
+        .order("order_index");
+      if (error) throw error;
+      if (live)
+        show(
+          data.flatMap((r) => {
+            const m = r.external_url?.match(
+              /^https:\/\/(?:www\.youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{11})(?:[?&].*)?$/,
+            );
+            return m ? [m[1]] : [];
+          }),
+        );
+    }
+    load().catch(() => {
+      if (live) fail(true);
+    });
+    const { data } = authClient.auth.onAuthStateChange((e) => {
+      if (e === "SIGNED_OUT") {
+        live = false;
+        set(null);
+        show([]);
+      }
+    });
+    return () => {
+      live = false;
+      data.subscription.unsubscribe();
+    };
+  }, [session.id]);
+  return (
+    <section className="sheet">
+      <small className="label">
+        Séance {i + 1} sur {list.length} · {chapter.title}
+      </small>
+      {lesson.title !== session.title && <h2>{lesson.title}</h2>}
+      {session.summary && <p>{session.summary}</p>}
+      {failed ? (
+        <p role="alert">Ressources indisponibles. Rechargez la page.</p>
+      ) : !videos ? (
+        <p>Chargement…</p>
+      ) : videos.length ? (
+        videos.map((id) => <Video key={id} id={id} title={session.title} />)
+      ) : (
+        <p>Aucune vidéo accessible.</p>
+      )}
+      {a ? (
+        <Tracker a={a} sessionId={session.id} lessonId={lesson.id} />
+      ) : (
+        a === null && (
+          <V3Link
+            className="row"
+            screen="connexion"
+            onClick={() => sessionStorage.setItem("qa-return", session.id)}
+          >
+            Se connecter pour enregistrer mes notes et ma progression
+          </V3Link>
+        )
+      )}
+      {list[i + 1] && (
+        <V3Link className="btn full" screen={"lecture/" + list[i + 1].id}>
+          Séance suivante
+        </V3Link>
+      )}
+      {i > 0 && (
+        <V3Link className="row" screen={"lecture/" + list[i - 1].id}>
+          Séance précédente
+        </V3Link>
+      )}
+      <V3Link className="row" screen={"cours/" + book.id}>
+        Toutes les séances
+      </V3Link>
+    </section>
+  );
+}

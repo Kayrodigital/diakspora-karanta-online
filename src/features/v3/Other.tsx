@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { familyAccess } from "./platform/access";
+import { PrivateSpace } from "./Access";
+import { useState, useEffect } from "react";
 import { clearCatalogue } from "./catalogue";
 import { books, course, labels } from "./domain/lesson";
 import { changePerson, person, profiles, saved } from "./platform/demo";
@@ -7,6 +9,30 @@ import { V3Link } from "./ui/Link";
 export function Other({ page }: { page: string }) {
   const [letter, set] = useState(""),
     [selected, selectProfile] = useState(person);
+  const [role, identify] = useState<"parent" | "learner" | null>();
+  useEffect(() => {
+    let live = true;
+    if (page === "espace")
+      familyAccess()
+        .then((a) => {
+          if (live)
+            identify(
+              a ? (a.roles.includes("parent") ? "parent" : "learner") : null,
+            );
+        })
+        .catch(() => {
+          if (live) identify(null);
+        });
+    return () => {
+      live = false;
+    };
+  }, [page]);
+  if (page === "espace" && role !== null)
+    return role ? (
+      <PrivateSpace role={role} />
+    ) : (
+      <p className="wrap">Chargement…</p>
+    );
   if (page === "alphabet")
     return (
       <Simple title="Repérer le bâ’" img="I08">

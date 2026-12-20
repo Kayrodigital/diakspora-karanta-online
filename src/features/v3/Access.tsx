@@ -1,6 +1,12 @@
+import {
+  loadProfileProgress,
+  type SessionProgress,
+} from "@/features/learning/progress-data";
+import { useQA } from "./platform/catalogue";
+import { sequence, statusLabel } from "./LearningSession";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { familyAccess } from "./platform/access";
+import { familyAccess, profileFor, type Family } from "./platform/access";
 import { authClient } from "./platform/client";
 import { Simple } from "./ui/Elements";
 export function Login() {
@@ -27,6 +33,20 @@ export function Login() {
             if (!access) {
               await authClient.auth.signOut({ scope: "local" });
               throw Error();
+            }
+            const back = sessionStorage.getItem("qa-return");
+            sessionStorage.removeItem("qa-return");
+            if (
+              back &&
+              /^[a-f0-9-]{36}$/.test(back) &&
+              !access.roles.includes("parent")
+            ) {
+              await navigate({
+                to: "/v3/lecture/$sessionId",
+                params: { sessionId: back },
+                replace: true,
+              });
+              return;
             }
             await navigate({
               to: access.roles.includes("parent") ? "/v3/parent" : "/v3/eleve",
@@ -113,11 +133,7 @@ export function PrivateSpace({ role }: { role: "learner" | "parent" }) {
       img="I08"
     >
       <h2>{access.own.preferred_name || access.own.full_name}</h2>
-      <p>Compte QA · Consultation uniquement</p>
-      {role === "parent" &&
-        access.profiles
-          .filter((p) => p.id !== access.own.id)
-          .map((p) => <p key={p.id}>{p.preferred_name || p.full_name}</p>)}
+      <Dashboard a={access} />{" "}
       <Link to="/v3/apprendre" className="row">
         Explorer les cours publics
       </Link>
@@ -128,5 +144,76 @@ export function PrivateSpace({ role }: { role: "learner" | "parent" }) {
         Se déconnecter
       </button>
     </Simple>
+  );
+}
+function Dashboard({ a }: { a: Family }) {
+  const [id, choose] = useState(() => profileFor(a).id);
+  const [rows, set] = useState<SessionProgress[] | null>();
+  const { rows: subjects } = useQA(true);
+  const list = subjects?.flatMap((d) => d.books.flatMap(sequence)) || [];
+  useEffect(() => {
+    let live = true;
+    loadProfileProgress(id, authClient)
+      .then((r) => {
+        if (live) set(r);
+      })
+      .catch(() => {
+        if (live) set(null);
+      });
+    return () => {
+      live = false;
+    };
+  }, [id]);
+  return (
+    <>
+      {a.roles.includes("parent") && (
+        <>
+          <h2>Choisir un profil</h2>
+          {a.profiles.map((p) => (
+            <button
+              key={p.id}
+              className="row"
+              aria-pressed={id === p.id}
+              onClick={() => {
+                if (id === p.id) return;
+                set(undefined);
+                sessionStorage.setItem("qa-profile:" + a.own.id, p.id);
+                choose(p.id);
+              }}
+            >
+              {id === p.id ? "✓ " : ""}
+              {p.preferred_name || p.full_name}
+            </button>
+          ))}
+        </>
+      )}
+      <h2>Mes séances</h2>
+      {rows === null ? (
+        <p>Suivi indisponible</p>
+      ) : !rows ? (
+        <p>Chargement…</p>
+      ) : !rows.length ? (
+        <p>Commencez une séance pour la retrouver ici.</p>
+      ) : (
+        rows.map((r) => {
+          const s = list.find((x) => x.id === r.session_id);
+          return (
+            s && (
+              <Link
+                key={r.id}
+                className="row"
+                to="/v3/lecture/$sessionId"
+                params={{ sessionId: s.id }}
+              >
+                <div>
+                  {s.title}
+                  <small>{statusLabel[r.status]}</small>
+                </div>
+              </Link>
+            )
+          );
+        })
+      )}
+    </>
   );
 }

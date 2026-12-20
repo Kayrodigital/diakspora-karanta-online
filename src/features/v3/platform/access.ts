@@ -27,3 +27,12 @@ export async function familyAccess() {
     roles: roles.map((r) => r.role),
   };
 }
+
+export type Family = NonNullable<Awaited<ReturnType<typeof familyAccess>>>;
+export function profileFor(a: Family) {
+  const chosen = sessionStorage.getItem("qa-profile:" + a.own.id);
+  return (
+    (a.roles.includes("parent") && a.profiles.find((p) => p.id === chosen)) ||
+    a.own
+  );
+}

@@ -26,8 +26,8 @@ export function summarizeProgress(progress: SessionProgress[], sessionIds: strin
   };
 }
 
-export async function loadProfileProgress(profileId: string): Promise<SessionProgress[]> {
-  const { data, error } = await supabase
+export async function loadProfileProgress(profileId: string, client = supabase): Promise<SessionProgress[]> {
+  const { data, error } = await client
     .from("profile_session_progress")
     .select("*")
     .eq("profile_id", profileId)
@@ -40,8 +40,8 @@ export async function startSessionProgress(input: {
   organizationId: string;
   profileId: string;
   sessionId: string;
-}): Promise<void> {
-  const { error } = await supabase.from("profile_session_progress").upsert(
+}, client = supabase): Promise<void> {
+  const { error } = await client.from("profile_session_progress").upsert(
     {
       organization_id: input.organizationId,
       profile_id: input.profileId,
@@ -53,11 +53,12 @@ export async function startSessionProgress(input: {
   if (error) throw error;
 }
 
-export async function completeSessionProgress(progressId: string): Promise<void> {
-  const { data, error } = await supabase
+export async function completeSessionProgress(progressId: string, client = supabase): Promise<void> {
+  const { data, error } = await client
     .from("profile_session_progress")
     .update({ status: "completed" })
     .eq("id", progressId)
+    .eq("status", "in_progress")
     .select("id")
     .maybeSingle();
   if (error) throw error;
