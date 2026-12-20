@@ -1,3 +1,12 @@
+# Karanta V3 · Landing de présentation · 20 décembre 2026
+
+Branche dédiée feat/karanta-v3-landing à partir de L2.10. Nouvelle route /presentation, indépendante de l'accueil applicatif. QA seulement ; aucune bascule de production.
+
+- Vitrine mobile-first, illustrations Higgsfield validées, palette et typographies V3. Hero à parallaxe légère, récit en trois tableaux au scroll, progression de lecture, catalogue 67 vidéos, vidéo réelle de l’Imam Ba chargée à la demande, parcours interactifs, aperçu maquette V3, Majliss, FAQ et accès sur invitation.
+- Liens des trois formations résolus en lecture seule dans Supabase QA ; création de compte toujours soumise au circuit existant. Aucune modification Supabase, aucun formulaire de collecte ni vidéo promotionnelle payante générée.
+- Recette visuelle et automatisée Chromium sur sept largeurs, gestion du mouvement réduit, navigation et interactions ; réseau YouTube simulé pour le test de l'intégration. Lecture physique et activation d'un véritable invité à valider. Voir qa/LANDING_RECIPE.md pour la recette et le découpage du futur film.
+- À valider : direction visuelle, film d'ouverture éventuel, mentions légales, SEO/domaine réel et raccord des liens lors du portage production. L2.10.1 reste NO-GO jusqu'à migration des services V3 et sauvegarde vérifiée.
+
 # Karanta V3 · L2.10 · Stabilisation bêta · 20 décembre 2026
 
 Branche feat/karanta-v3-l210 issue de feat/karanta-v3-l292. QA uniquement. **GO technique QA ciblé ; NO-GO production.**
