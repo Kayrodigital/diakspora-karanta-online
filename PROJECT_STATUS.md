@@ -1,3 +1,16 @@
+# Karanta V3 · L2.10 · Stabilisation bêta · 20 décembre 2026
+
+Branche feat/karanta-v3-l210 issue de feat/karanta-v3-l292. QA uniquement. **GO technique QA ciblé ; NO-GO production.**
+
+- Catalogue : 67 vidéos gratuites (57 Al-Akhdari, 5 Nahou, 5 Tajwid). Le livre fictif est masqué dans le catalogue V3 ; données de recette conservées. Les 10 nouvelles ressources de Nahou/Tajwid sont recensées dans un manifeste de portage sans comptes utilisateurs.
+- Protection de déploiement : la route V3 et le client dédié refusent le domaine de production et le ciblage production ; seuls localhost et les URLs de prévisualisation Vercel du projet sont autorisés.
+- PASS 10 suites SQL transactionnelles : L2.9.2 vidéos/notes/progression, L2.8.2 invitations/replays, L2.9 retours, L2.4.2 accès, L2.4.2 classes, L2.6 exercices, L2.8 administration, L2.9.1 profils, L2.5 Majliss, L2.7 notifications. Aucune écriture de recette persistante. PASS cache PWA, payload push, contrôle de domaine et typecheck ciblé.
+- Production auditée en lecture seule : 3 comptes réels, 1 note, 1 progression, 57 vidéos Al-Akhdari, livre de lecture arabe existant. Organisation et identifiants distincts ; 11 RPC V3 manquantes, 21 tables privées QA à porter, deux livres absents. Préflight production négatif. Sauvegarde/restauration non vérifiée indépendamment.
+- Plan de portage non destructif dans ops/L210_PRODUCTION.md ; garde SQL dans ops/l210_production_readiness.sql ; catalogue autorisé QA dans ops/l210_catalogue_manifest.json. Ne pas appliquer les migrations QA brutes à la production, ni promouvoir le candidat connecté à QA.
+- Restent à valider en conditions réelles : connexion administrateur/testeurs, destination finale des e-mails de confirmation/récupération, lecture YouTube sur appareils physiques, sept thèmes précis à confirmer par le professeur. Stripe et migration vidéo payante différés.
+
+Suite : portage des services V3, répétition isolée et sauvegarde vérifiée, puis recette de production et bascule uniquement si les critères sont satisfaits. Aucun changement de production.
+
 # Karanta V3 · L2.9.2 · Intégration de huit cours vidéo · 20 décembre 2026
 
 Branche feat/karanta-v3-l292 issue de audit/karanta-v3-l291. QA uniquement. 67 vidéos gratuites disponibles (57 Al-Akhdari, 5 Nahou, 5 Tajwid).

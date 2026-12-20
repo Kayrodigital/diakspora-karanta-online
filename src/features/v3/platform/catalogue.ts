@@ -43,7 +43,11 @@ async function readCatalogue(): Promise<Subject[]> {
     (d) => ({
       ...d,
       books: data.books
-        .filter((b) => b.subject_id === d.id)
+        .filter(
+          (b) =>
+            b.subject_id === d.id &&
+            b.id !== "7d1d247e-6b96-47ad-a726-d39407a0aa22",
+        )
         .sort((a, b) => a.title.localeCompare(b.title, "fr"))
         .map((b) => ({
           ...b,
