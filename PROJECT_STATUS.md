@@ -1,3 +1,13 @@
+# Karanta V3 · L2.9.1 · Recette des accès bêta · 20 décembre 2026
+
+Branche audit/karanta-v3-l291 issue de feat/karanta-v3-l29. QA uniquement. Aucune modification du code applicatif ni de la production.
+
+- SMTP QA opérationnel constaté en pratique : demande de récupération depuis la prévisualisation, message reçu à 15 h 32 (Europe/Paris) par le compte administrateur, expéditeur karanta@diakspora.com. Message de confirmation QA antérieur également présent. Console Supabase inaccessible sans connexion manuelle ; paramètres SMTP et liste des URL autorisées non inspectés ni modifiés.
+- Le message contient un lien de suivi Brevo ; l'ouverture automatique de ce lien a été refusée par le contrôle de sécurité. Destination finale et changement de mot de passe non vérifiés. Vérifier manuellement le retour QA et envisager de désactiver le tracking des liens d'authentification uniquement si le réglage peut être isolé à la QA.
+- Lien de partage Vercel sur l'alias de branche L2.9, durée 7 jours (expiration le 27 décembre 2026 à 15 h 36 Europe/Paris). Recette HTTP sans session Vercel : URL ordinaire 302, lien de partage 307 puis 200, catalogue 200 avec cookie, paramètre invitation conservé. Jeton de partage non versionné. Protection du projet inchangée.
+- PASS qa/l291_check.sql : compte administrateur confirmé, accès aux RPC d'administration, trois profils de recette déjà actifs (élève, parent, professeur), accès propres à chaque rôle, refus admin et feedback, collecte de trois retours dans transaction annulée. Aucun retour de test ou nouvelle invitation persistante. PASS cache PWA et payload push.
+- Aucun nouveau testeur réel invité (choix explicite de la recette fictive). La connexion réelle de l'administrateur et des trois profils via navigateur nécessite les identifiants existants ou une action de l'utilisateur ; ne pas réinitialiser leurs mots de passe sans nécessité. La réception des e-mails est constatée, la destination de confirmation/récupération et l'activation d'un véritable invité restent à valider avant élargissement.
+
 # Karanta V3 · L2.9 · Préparation du pilote · 20 décembre 2026
 
 Branche feat/karanta-v3-l29, QA uniquement. Objectif progressif de 10 à 20 adultes, cours YouTube gratuits conservés, monétisation reportée.
