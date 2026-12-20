@@ -1,3 +1,7 @@
+# Karanta V3 · L2.8.1 · 20 décembre 2026
+
+[Audit transversal et critères de sortie](qa/L281_AUDIT.md). Vente réelle déconseillée. Droits administrateur vérifiés en transaction QA, confirmation de l’adresse et parcours navigateur à finaliser. Priorité au parcours Premium de bout en bout et à la recette des replays. Aucun code applicatif ni schéma modifié.
+
 # Karanta V3 · L2.8 · Administration · 20 décembre 2026
 
 Branche feat/karanta-v3-l28 issue du [L2.7](https://github.com/Kayrodigital/diakspora-karanta-online/blob/feat/karanta-v3-l27/PROJECT_STATUS.md). Périmètre QA uniquement. [Feuille de route](ROADMAP.md).
