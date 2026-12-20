@@ -48,6 +48,7 @@ import { Route as V3ClasseRouteImport } from './routes/v3/classe'
 import { Route as V3ConnexionRouteImport } from './routes/v3/connexion'
 import { Route as V3DecouverteRouteImport } from './routes/v3/decouverte'
 import { Route as V3EleveRouteImport } from './routes/v3/eleve'
+import { Route as V3EquipeRouteImport } from './routes/v3/equipe'
 import { Route as V3EspaceRouteImport } from './routes/v3/espace'
 import { Route as V3Livre0RouteImport } from './routes/v3/livre0'
 import { Route as V3Livre1RouteImport } from './routes/v3/livre1'
@@ -263,6 +264,11 @@ const V3EleveRoute = V3EleveRouteImport.update({
   path: '/eleve',
   getParentRoute: () => V3Route,
 } as any)
+const V3EquipeRoute = V3EquipeRouteImport.update({
+  id: '/equipe',
+  path: '/equipe',
+  getParentRoute: () => V3Route,
+} as any)
 const V3EspaceRoute = V3EspaceRouteImport.update({
   id: '/espace',
   path: '/espace',
@@ -390,6 +396,7 @@ export interface FileRoutesByFullPath {
   '/v3/connexion': typeof V3ConnexionRoute
   '/v3/decouverte': typeof V3DecouverteRoute
   '/v3/eleve': typeof V3EleveRoute
+  '/v3/equipe': typeof V3EquipeRoute
   '/v3/espace': typeof V3EspaceRoute
   '/v3/livre0': typeof V3Livre0Route
   '/v3/livre1': typeof V3Livre1Route
@@ -444,6 +451,7 @@ export interface FileRoutesByTo {
   '/v3/connexion': typeof V3ConnexionRoute
   '/v3/decouverte': typeof V3DecouverteRoute
   '/v3/eleve': typeof V3EleveRoute
+  '/v3/equipe': typeof V3EquipeRoute
   '/v3/espace': typeof V3EspaceRoute
   '/v3/livre0': typeof V3Livre0Route
   '/v3/livre1': typeof V3Livre1Route
@@ -503,6 +511,7 @@ export interface FileRoutesById {
   '/v3/connexion': typeof V3ConnexionRoute
   '/v3/decouverte': typeof V3DecouverteRoute
   '/v3/eleve': typeof V3EleveRoute
+  '/v3/equipe': typeof V3EquipeRoute
   '/v3/espace': typeof V3EspaceRoute
   '/v3/livre0': typeof V3Livre0Route
   '/v3/livre1': typeof V3Livre1Route
@@ -562,6 +571,7 @@ export interface FileRouteTypes {
     | '/v3/connexion'
     | '/v3/decouverte'
     | '/v3/eleve'
+    | '/v3/equipe'
     | '/v3/espace'
     | '/v3/livre0'
     | '/v3/livre1'
@@ -616,6 +626,7 @@ export interface FileRouteTypes {
     | '/v3/connexion'
     | '/v3/decouverte'
     | '/v3/eleve'
+    | '/v3/equipe'
     | '/v3/espace'
     | '/v3/livre0'
     | '/v3/livre1'
@@ -674,6 +685,7 @@ export interface FileRouteTypes {
     | '/v3/connexion'
     | '/v3/decouverte'
     | '/v3/eleve'
+    | '/v3/equipe'
     | '/v3/espace'
     | '/v3/livre0'
     | '/v3/livre1'
@@ -996,6 +1008,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof V3EleveRouteImport
       parentRoute: typeof V3Route
     }
+    '/v3/equipe': {
+      id: '/v3/equipe'
+      path: '/equipe'
+      fullPath: '/v3/equipe'
+      preLoaderRoute: typeof V3EquipeRouteImport
+      parentRoute: typeof V3Route
+    }
     '/v3/espace': {
       id: '/v3/espace'
       path: '/espace'
@@ -1186,6 +1205,7 @@ interface V3RouteChildren {
   V3ConnexionRoute: typeof V3ConnexionRoute
   V3DecouverteRoute: typeof V3DecouverteRoute
   V3EleveRoute: typeof V3EleveRoute
+  V3EquipeRoute: typeof V3EquipeRoute
   V3EspaceRoute: typeof V3EspaceRoute
   V3Livre0Route: typeof V3Livre0Route
   V3Livre1Route: typeof V3Livre1Route
@@ -1207,6 +1227,7 @@ const V3RouteChildren: V3RouteChildren = {
   V3ConnexionRoute: V3ConnexionRoute,
   V3DecouverteRoute: V3DecouverteRoute,
   V3EleveRoute: V3EleveRoute,
+  V3EquipeRoute: V3EquipeRoute,
   V3EspaceRoute: V3EspaceRoute,
   V3Livre0Route: V3Livre0Route,
   V3Livre1Route: V3Livre1Route,

@@ -1,3 +1,6 @@
+import {Link,Navigate} from "@tanstack/react-router"
+import {authClient} from "./platform/client"
+import {teamCall} from "./platform/team"
 import { familyAccess } from "./platform/access";
 import { PrivateSpace } from "./Access";
 import { useState, useEffect } from "react";
@@ -9,12 +12,13 @@ import { V3Link } from "./ui/Link";
 export function Other({ page }: { page: string }) {
   const [letter, set] = useState(""),
     [selected, selectProfile] = useState(person);
-  const [role, identify] = useState<"parent" | "learner" | null>();
+  const [role, identify] = useState<"parent" | "learner" | "team" | null>();
   useEffect(() => {
     let live = true;
     if (page === "espace")
       familyAccess()
-        .then((a) => {
+        .then(async (a) => {
+          if(!a && (await authClient.auth.getSession()).data.session && await teamCall().catch(()=>null)){if(live)identify("team");return}
           if (live)
             identify(
               a ? (a.roles.includes("parent") ? "parent" : "learner") : null,
@@ -27,7 +31,8 @@ export function Other({ page }: { page: string }) {
       live = false;
     };
   }, [page]);
-  if (page === "espace" && role !== null)
+  if (page === "espace" && role === "team")return <Navigate to="/v3/equipe" replace/>;
+  if (page === "espace" && role !== null && role!=="team")
     return role ? (
       <PrivateSpace role={role} />
     ) : (
@@ -64,6 +69,7 @@ export function Other({ page }: { page: string }) {
         <V3Link screen="connexion" className="btn full">
           Connexion QA
         </V3Link>
+        <Link className="row" to="/v3/equipe">Espace professeur et assistant</Link>
         <div key={selected}>
           <small className="label">Profils de démonstration</small>
           <div className="switch">

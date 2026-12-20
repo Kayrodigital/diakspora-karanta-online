@@ -1,3 +1,5 @@
+import {CourseFile} from "./CourseFile"
+import {akhdari} from "./platform/books"
 import { Video } from "./Player";
 import { Questions } from "./Questions";
 import { Exercise } from "./Exercise";
@@ -188,6 +190,7 @@ export function LearningSession({
   const list = sequence(book),
     i = list.findIndex((s) => s.id === session.id);
   const [a, set] = useState<Family | null>(),
+    [files,setFiles]=useState<{path:string,title:string}[]>([]),
     [videos, show] = useState<{ id: string; resource: string }[]>(),
     [record, update] = useState<Study>(),
     [sync, warn] = useState(false),
@@ -212,15 +215,16 @@ export function LearningSession({
       if (!live) return;
       const { data, error } = await (access ? authClient : catalogClient)
         .from("lesson_resources")
-        .select("id,external_url")
+        .select("id,external_url,storage_path,title")
         .eq("organization_id", organizationId)
         .eq("session_id", session.id)
-        .eq("resource_type", "youtube")
+        .in("resource_type", ["youtube","video","audio","document"])
         .eq("status", "active")
         .eq("distribution_authorized", true)
         .is("correction_activity_id", null)
         .order("order_index");
       if (error) throw error;
+      if(live)setFiles(data.flatMap(r=>r.storage_path?.startsWith("qa23/")?[{path:r.storage_path,title:r.title}]:[]))
       if (live)
         show(
           data.flatMap((r) => {
@@ -238,7 +242,7 @@ export function LearningSession({
       if (e === "SIGNED_OUT") {
         live = false;
         set(null);
-        show([]);
+        show([]);setFiles([]);
       }
     });
     return () => {
@@ -270,13 +274,14 @@ export function LearningSession({
           />
         ))
       ) : (
-        <p>Aucune vidéo accessible.</p>
+        null
       )}
+      {files.map(f=><CourseFile key={f.path} {...f}/>)}
       {sync && <p role="alert">Reprise indisponible. Vérifiez la connexion.</p>}
-      {a !== undefined && (
+      {a !== undefined && (book.id===akhdari?/^(0[1-9]|[1-4]\d|5[0-7]) —/.test(session.title):["29ef7720-b920-4e7e-a3ad-61bee1112768","31fe5d43-a524-4281-8b05-8ed232034c51"].includes(session.id)) && (
         <Exercise
           book={book.id}
-          n={i + 1}
+          n={book.id===akhdari?Number(session.title.slice(0,2)):1}
           profile={a ? profileFor(a).id : undefined}
           id={session.id}
         />

@@ -1,3 +1,4 @@
+import {teamCall} from "./platform/team"
 import { journal, clock, type Study } from "./platform/study";
 import {
   loadProfileProgress,
@@ -32,6 +33,11 @@ export function Login() {
             if (error) throw error;
             const access = await familyAccess();
             if (!access) {
+              const staff=await teamCall().catch(()=>null)
+              if(staff){
+                sessionStorage.removeItem("qa-return")
+                await navigate({to:"/v3/equipe",replace:true});return
+              }
               await authClient.auth.signOut({ scope: "local" });
               throw Error();
             }
@@ -74,7 +80,7 @@ export function Login() {
         }}
       >
         <p>
-          Utilisez uniquement un compte de test élève ou parent. Les profils de
+          Utilisez uniquement un compte QA élève, parent, professeur ou assistant. Les profils de
           démonstration restent disponibles sans connexion.
         </p>
         <label>
