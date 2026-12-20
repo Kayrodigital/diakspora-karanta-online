@@ -1,3 +1,4 @@
+import { FeedbackAdmin } from "./Feedback";
 import {Invitations} from "./Beta"
 import { useEffect, useRef, useState } from "react";
 import {
@@ -792,6 +793,7 @@ export function Admin() {
                 "Inscriptions",
                 "Validation",
                 "Journal",
+                "Bêta",
               ].map((label, i) => {
                 const Icon = [
                   BookOpen,
@@ -799,6 +801,7 @@ export function Admin() {
                   ClipboardCheck,
                   ClipboardCheck,
                   History,
+                  ClipboardCheck,
                 ][i];
                 return (
                   <button
@@ -836,6 +839,7 @@ export function Admin() {
                 ))}
               </section>
             )}
+            {tab === 5 && <FeedbackAdmin />}
             {tab === 4 && (
               <section className="desk">
                 <h2>Journal d’activité</h2>

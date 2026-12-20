@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import tokens from "./domain/tokens.json";
 import "./theme.css";
 import "./catalogue.css";
+import { Feedback } from "./Feedback";
 import { Nav } from "./ui/Elements";
 import { NotificationBell } from "./Notifications";
 import { MajlissProvider, MajlissMini } from "./MajlissPlayer";
@@ -43,6 +44,7 @@ export function Shell() {
           <Outlet />
         </main>
         <MajlissMini detailId={page === "majliss" ? detailId : null} />
+        <div className="wrap"><Feedback /></div>
         <footer>
           Karanta V3 · Catalogue QA · Suivi connecté
           {page === "seance" ? " · Voix de synthèse" : ""}

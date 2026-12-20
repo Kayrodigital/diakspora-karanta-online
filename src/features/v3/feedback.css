@@ -1,0 +1,46 @@
+.kv3 .betaFeedback {
+  max-width: 640px;
+  margin: 18px auto;
+  padding: 16px;
+  text-align: left;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  color: var(--green);
+}
+.kv3 .betaFeedback summary {
+  cursor: pointer;
+  min-height: 44px;
+  font-weight: 700;
+}
+.kv3 .betaFeedback fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.kv3 .betaFeedback label,
+.kv3 .betaFeedbackAdmin label {
+  display: block;
+  margin: 12px 0;
+}
+.kv3 .betaFeedback select,
+.kv3 .betaFeedback textarea,
+.kv3 .betaFeedbackAdmin select {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  min-height: 44px;
+  padding: 8px;
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--green);
+}
+.kv3 .betaFeedback button {
+  margin-top: 12px;
+}
+.kv3 .feedbackMessage {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

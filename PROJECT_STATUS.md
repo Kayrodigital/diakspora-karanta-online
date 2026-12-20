@@ -1,3 +1,13 @@
+# Karanta V3 · L2.9 · Préparation du pilote · 20 décembre 2026
+
+Branche feat/karanta-v3-l29, QA uniquement. Objectif progressif de 10 à 20 adultes, cours YouTube gratuits conservés, monétisation reportée.
+
+- Formulaire de retour connecté accessible depuis le pied de page, note, catégorie et commentaire. Aucun envoi de données personnelles d'enfants demandé. Maximum 5 retours par compte et par jour.
+- Onglet Bêta dans l'administration : invitations en attente/acceptées, retours récents et état du traitement. Aucune identité de testeur affichée dans le registre des retours.
+- Migration QA et recette SQL transactionnelle PASS (soumission, liste et changement d'état administrateur, refus non-membre et élève, quota, table privée).
+- PASS TypeScript des composants ciblés et Chromium local avec API simulée (collecte, triage, responsive 320–1440). Aucun retour fictif persistant. Le contrôle initial QA compte zéro invitation et deux administrateurs confirmés.
+- [Plan de recette et lancement par vagues](qa/L29_PILOTE.md). Réception réelle des courriels, configuration SMTP et URL de redirection QA, activation d'un véritable invité, connexion administrateur depuis Vercel et recette appareils physiques restent à confirmer. Aucun message envoyé automatiquement ni invitation créée sans adresse de testeur.
+
 # Karanta V3 · L2.8.2 · Bêta gratuite · 20 décembre 2026
 
 Branche dédiée feat/karanta-v3-l282. QA uniquement. Priorité au pilote gratuit, avec les vidéos YouTube existantes conservées. Stripe, hébergement vidéo Premium et parcours de vente reportés. Architecture pédagogique inchangée.
