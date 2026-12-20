@@ -1,3 +1,12 @@
+# Karanta V3 · L2.10.2 · Consolidation — tranche 1 · 20 décembre 2026
+
+**GO pour les candidats testés en QA ; NO-GO production et suppression.** Branche feat/karanta-v3-l2102 issue de feat/karanta-v3-l2101. Aucun changement de production.
+
+- Organisation DIAKSPORA : conserver Karanta comme cible et Karanta QA jusqu'au GO ; karanta-nouveau inactif à inspecter/exporter ; Sabougnouma intact.
+- Tableau de bord : Free Plan ne comprend aucune sauvegarde de projet. Script d'export local préparé, syntaxe vérifiée ; aucun dump réel ni restauration vérifiée (outils CLI et connexion directe indisponibles).
+- 3/11 services candidats adaptés dans ops/l2102 : étude/reprise et questions, retours bêta, invitations confirmées. Pas de fixtures ni pilot QA, nouveaux objets privés RLS, wrappers invoker. PASS cinq recettes transactionnelles (L292, L242, accès étude, feedback, invitations/replay). Les trois services ne sont pas installés en production. Absence des nouvelles tables après rollback, 8 comptes QA inchangés.
+- Production relue : 3 comptes, 1 note, 1 progression, 57 vidéos historiques compatibles avec le filtre étude. Préflight négatif (11 RPC manquantes, 10 vidéos à importer). Garde QA PASS. Prochaine tranche : portage des 8 RPC restantes, vérification permissions notes/ressources, Majliss, sauvegarde vérifiée et répétition isolée complète. Ne pas supprimer avant migration et retour arrière vérifiés.
+
 # Karanta V3 · L2.10.1 · Préparation production et film · 20 décembre 2026
 
 **GO pour la recette du film et du catalogue en QA ; NO-GO pour la bascule production.** Branche feat/karanta-v3-l2101, issue de feat/karanta-v3-landing.
