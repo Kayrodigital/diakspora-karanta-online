@@ -43,6 +43,10 @@ export function Login() {
             }
             const back = sessionStorage.getItem("qa-return");
             sessionStorage.removeItem("qa-return");
+            if (back === "classe") {
+              await navigate({ to: "/v3/classe", replace: true });
+              return;
+            }
             if (
               back &&
               /^[a-f0-9-]{36}$/.test(back) &&
@@ -151,6 +155,7 @@ export function PrivateSpace({ role }: { role: "learner" | "parent" }) {
       img="I08"
     >
       <h2>{access.own.preferred_name || access.own.full_name}</h2>
+      <Link to="/v3/classe" className="btn full">Mes classes et mon planning</Link>
       <Dashboard a={access} />
       <Link to="/v3/apprendre" className="row">
         Explorer les cours publics
@@ -345,3 +350,4 @@ function Dashboard({ a }: { a: Family }) {
     </>
   );
 }
+

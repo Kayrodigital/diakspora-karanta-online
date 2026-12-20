@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Other } from "@/features/v3/Other";
+import { Classes } from "@/features/v3/Classes";
 
 export const Route = createFileRoute("/v3/classe")({
-  head: () => ({ meta: [{ title: "Lecture arabe · Karanta V3" }] }),
-  component: () => <Other page="classe" />,
+  head: () => ({ meta: [{ title: "Mes classes · Karanta V3" }] }),
+  component: Classes,
 });

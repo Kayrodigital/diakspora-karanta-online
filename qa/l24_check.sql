@@ -1,0 +1,36 @@
+begin;
+do $$
+declare t uuid;e uuid;pa uuid;a uuid;l uuid;cl uuid;s uuid;inv text; args jsonb; result jsonb; bad boolean:=false;
+begin
+ select actor into strict t from private.qa23_staff where kind='teacher' and active;
+ select actor into strict a from private.qa23_staff where kind='assistant' and active;
+ select lp.id,lp.user_id,lp.guardian_user_id into strict l,e,pa from public.learner_profiles lp join public.learner_cohort_memberships lm on lm.learner_id=lp.id where lm.cohort_id='2e887777-dd60-4d09-b116-47720856fe51' and lm.status='active';
+ set local role authenticated;
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',t,'role','authenticated')::text,true);
+ cl:=(public.qa_classes_v3('create','{"title":"Test QA L24"}')->>'id')::uuid;
+ args:=jsonb_build_object('group',cl,'learner',l);
+ select b->>'code' into strict inv from jsonb_array_elements(public.qa_classes_v3()->'groups') b where b->>'id'=cl::text;
+ perform public.qa_classes_v3('admit',args);
+ perform public.qa_classes_v3('remove',args);
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',e,'role','authenticated')::text,true);
+ perform public.qa_classes_v3('request',jsonb_build_object('code',inv));
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',t,'role','authenticated')::text,true);
+ perform public.qa_classes_v3('admit',args);
+ s:=(public.qa_classes_v3('schedule',args||jsonb_build_object('title','Cours test','task','Récitation','start',now()-interval '1 minute','minutes',60))->>'id')::uuid;
+ args:=args||jsonb_build_object('lesson',s);
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',pa,'role','authenticated')::text,true);
+ perform public.qa_classes_v3('absent',args);
+ begin perform public.qa_classes_v3('attendance',args||'{"status":"present"}');exception when others then bad:=sqlerrm like 'Action non autorisée%';end;
+ if not bad then raise exception 'Appel parent';end if;
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',t,'role','authenticated')::text,true);
+ perform public.qa_classes_v3('attendance',args||'{"status":"excused_absence"}');
+ perform public.qa_classes_v3('finish',args);
+ perform public.qa_classes_v3('replay',args||'{"link":"https://youtu.be/xmiV_m-s3YI","rights":true}');
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',e,'role','authenticated')::text,true);
+ select b into strict result from jsonb_array_elements(public.qa_classes_v3()->'groups') b where b->>'id'=cl::text;
+ if result#>>'{lessons,0,roll,0,status}' is distinct from 'excused_absence' or result#>>'{lessons,0,replay}' is null or result->>'code' is not null then raise exception 'Suivi incorrect';end if;
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',a,'role','authenticated')::text,true);
+ bad:=false;begin perform public.qa_classes_v3();exception when others then bad:=sqlerrm='Profil élève requis';end;
+ if not bad then raise exception 'Accès assistant';end if;
+end$$;
+rollback;

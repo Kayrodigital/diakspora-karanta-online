@@ -1,0 +1,73 @@
+.kv3 .classes24 .teamHead {
+  background-image:
+    linear-gradient(90deg, #0a3026 5%, #0a3026d9 46%, #0a302644),
+    url(/v3/media/I07.webp);
+}
+.kv3 .classes24 .teamHead a,
+.kv3 .classes24 .teamHead small {
+  color: var(--gold);
+}
+.kv3 .classes24 h1 {
+  overflow-wrap: anywhere;
+}
+.kv3 .classes24 .teamTabs {
+  grid-template-columns: repeat(auto-fit, minmax(78px, 1fr));
+}
+.kv3 .classes24 .feedback24:not(:empty) {
+  position: sticky;
+  top: 8px;
+  z-index: 3;
+  padding: 14px;
+  background: var(--deep);
+  color: white;
+  border-radius: 12px;
+}
+.kv3 .classes24 .task24,
+.kv3 .classes24 .reminder24 {
+  background: var(--mint);
+  padding: 16px;
+  border-radius: 14px;
+}
+.kv3 .classes24 .voice24,
+.kv3 .classes24 .attempt24 {
+  margin-block: 16px;
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+}
+.kv3 .classes24 audio,
+.kv3 .classes24 progress {
+  display: block;
+  width: 100%;
+  margin-block: 10px;
+  accent-color: var(--green);
+}
+.kv3 .classes24 .row,
+.kv3 .classes24 .btn {
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.kv3 .classes24 .voice24 b,
+.kv3 .classes24 small {
+  display: block;
+}
+.kv3 .classes24 .desk .desk {
+  padding: 10px;
+  box-shadow: none;
+}
+.kv3 .classes24 input,
+.kv3 .classes24 select {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.kv3 .classes24 details > summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+.kv3 .classes24 details > summary::after {
+  content: "＋";
+}
+.kv3 .classes24 details[open] > summary::after {
+  content: "−";
+}

@@ -493,8 +493,8 @@ export function Catalogue({
               <Card
                 to="classe"
                 tag="Avec un professeur"
-                title="Lecture arabe"
-                detail="Sur inscription · À venir"
+                title="Mes classes"
+                detail="Planning, inscription et devoirs"
                 img="I07"
                 glyph="ق"
               />
@@ -543,3 +543,4 @@ export function CataloguePage({ page }: { page: string }) {
     />
   );
 }
+
