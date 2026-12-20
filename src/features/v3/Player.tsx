@@ -168,8 +168,41 @@ export function Video({
     <div style={{ marginBlock: 20 }}>
       {play === null ? (
         <>
-          <button className="btn gold full" onClick={() => set(start)}>
-            {start ? "Reprendre à " + clock(start) : "Lire la vidéo"}
+          <button
+            type="button"
+            style={{
+              display: "block",
+              width: "100%",
+              padding: 0,
+              border: 0,
+              borderRadius: 16,
+              overflow: "hidden",
+              cursor: "pointer",
+              background: "var(--paper)",
+            }}
+            onClick={() => set(start)}
+          >
+            <img
+              src={"https://i.ytimg.com/vi/" + id + "/hqdefault.jpg"}
+              alt=""
+              width={480}
+              height={360}
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              onError={(e) => {
+                e.currentTarget.style.display = "none";
+              }}
+              style={{
+                display: "block",
+                width: "100%",
+                height: "auto",
+                aspectRatio: "16 / 9",
+                objectFit: "cover",
+              }}
+            />
+            <span className="btn gold full">
+              {start ? "Reprendre à " + clock(start) : "Lire la vidéo"}
+            </span>
           </button>
           {start > 0 && (
             <button className="row" onClick={() => set(0)}>

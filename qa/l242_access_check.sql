@@ -5,7 +5,7 @@ declare l uuid; e uuid; a uuid; res uuid; book uuid; work jsonb; rev int; bad bo
 begin
  select lp.id,lp.user_id into strict l,e from public.learner_profiles lp join public.learner_cohort_memberships lm on lm.learner_id=lp.id join private.qa24_groups q on q.id=lm.cohort_id where q.pilot and lm.status='active';
  select actor into strict a from private.qa23_staff where kind='assistant' and active;
- select r.id into strict res from public.lesson_resources r join public.sessions s on s.id=r.session_id join public.lessons le on le.id=s.lesson_id join public.courses c on c.id=le.course_id where c.title='Hidayat al-Mustafid fi Ahkam at-Tajwid' and r.resource_type='youtube' and r.status='active';
+ select r.id into strict res from public.lesson_resources r join public.sessions s on s.id=r.session_id join public.lessons le on le.id=s.lesson_id join public.courses c on c.id=le.course_id where c.title='Hidayat al-Mustafid fi Ahkam at-Tajwid' and s.id='31fe5d43-a524-4281-8b05-8ed232034c51' and r.resource_type='youtube' and r.status='active';
  set local role anon;
  if not exists(select from public.lesson_resources where id=res) then raise exception 'Ressource gratuite invisible';end if;
  reset role;

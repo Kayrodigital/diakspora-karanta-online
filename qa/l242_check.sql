@@ -14,7 +14,7 @@ begin
  select lp.id,lp.user_id,lp.guardian_user_id,lp.profile_id into strict l,e,pa,pr from public.learner_profiles lp
  join public.learner_cohort_memberships lm on lm.learner_id=lp.id join private.qa24_groups q on q.id=lm.cohort_id where q.pilot and lm.status='active';
  select c.id,s.id into strict course,ped_session from public.courses c join public.lessons le on le.course_id=c.id join public.sessions s on s.lesson_id=le.id
- where c.organization_id=org and c.title='Hidayat al-Mustafid fi Ahkam at-Tajwid';
+ where c.organization_id=org and c.title='Hidayat al-Mustafid fi Ahkam at-Tajwid' and s.id='31fe5d43-a524-4281-8b05-8ed232034c51';
  -- Second foyer avec relations distinctes, sans login permanent.
  insert into auth.users(id,email) values(outsider,outsider::text||'@example.test'),(parent2,parent2::text||'@example.test');
  update public.profiles set organization_id=org,profile_type=case when id=outsider then 'learner' else 'adult' end where id in (outsider,parent2);

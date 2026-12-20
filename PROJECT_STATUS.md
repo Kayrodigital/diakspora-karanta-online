@@ -1,3 +1,15 @@
+# Karanta V3 · L2.9.2 · Intégration de huit cours vidéo · 20 décembre 2026
+
+Branche feat/karanta-v3-l292 issue de audit/karanta-v3-l291. QA uniquement. 67 vidéos gratuites disponibles (57 Al-Akhdari, 5 Nahou, 5 Tajwid).
+
+- Huit leçons/séances/ressources YouTube ajoutées dans les deux livres existants, chacune dans l'ordre de 2 à 5. Nouveau chapitre de suite par livre, identifiants et contenus des deux premières leçons conservés, instantanés équipe synchronisés et versionnés. Diffusion gratuite QA autorisée, téléchargement désactivé.
+- Titres français-arabe numérotés d'après les titres source. Iqlab explicitement identifié ; les sept autres nouvelles vidéos n'ont pas de description détaillée, leurs thèmes précis restent à confirmer par l’enseignant. Durées YouTube réelles, aucun quiz ni règle religieuse inventés.
+- Les dix vidéos ont un statut YouTube OK et playableInEmbed=true ; les dix miniatures JPEG HTTP 200. Le lecteur utilise désormais la miniature officielle avant le clic, garde le démarrage/reprise, le lien YouTube de secours et la sauvegarde de position.
+- PASS qa/l292_check.sql : 67 vidéos, 5+5, premières séances préservées, lecture anonyme gratuite, position, progression, note privée, refus de lecture tiers ; transaction annulée. PASS typecheck et contrôles cache/push. Chromium local en 320/390/768/1440 avec lecteur/API simulés : miniature, reprise et sauvegarde. Lecture intégrale sur appareils réels non réalisée.
+- PASS tests L2.4.2 accès gratuit/Premium, rôles, classes et droits de validation (ciblés sur la première séance Tajwid existante) et L2.6 exercices et répétition espacée ; transactions annulées.
+
+Suite : recette visuelle de la bêta et L2.10. Aucun changement de production, de paiement ni de droits Premium.
+
 # Karanta V3 · L2.9.1 · Recette des accès bêta · 20 décembre 2026
 
 Branche audit/karanta-v3-l291 issue de feat/karanta-v3-l29. QA uniquement. Aucune modification du code applicatif ni de la production.
