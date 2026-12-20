@@ -25,6 +25,7 @@ import { Route as ParentRouteImport } from './routes/parent'
 import { Route as PlanningRouteImport } from './routes/planning'
 import { Route as ProfesseurRouteImport } from './routes/professeur'
 import { Route as RattrapageRouteImport } from './routes/rattrapage'
+import { Route as V3RouteImport } from './routes/v3'
 import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as AuthenticatedDevoirRouteImport } from './routes/_authenticated/devoir'
@@ -39,6 +40,22 @@ import { Route as CoursCourseIdRouteImport } from './routes/cours/$courseId'
 import { Route as MajlissIndexRouteImport } from './routes/majliss/index'
 import { Route as MajlissVillageSlugRouteImport } from './routes/majliss/$villageSlug'
 import { Route as StaffDepotRouteImport } from './routes/staff/depot'
+import { Route as V3IndexRouteImport } from './routes/v3/index'
+import { Route as V3AlphabetRouteImport } from './routes/v3/alphabet'
+import { Route as V3ApprendreRouteImport } from './routes/v3/apprendre'
+import { Route as V3BoutiqueRouteImport } from './routes/v3/boutique'
+import { Route as V3ClasseRouteImport } from './routes/v3/classe'
+import { Route as V3ConnexionRouteImport } from './routes/v3/connexion'
+import { Route as V3DecouverteRouteImport } from './routes/v3/decouverte'
+import { Route as V3EleveRouteImport } from './routes/v3/eleve'
+import { Route as V3EspaceRouteImport } from './routes/v3/espace'
+import { Route as V3Livre0RouteImport } from './routes/v3/livre0'
+import { Route as V3Livre1RouteImport } from './routes/v3/livre1'
+import { Route as V3Livre2RouteImport } from './routes/v3/livre2'
+import { Route as V3MajlissRouteImport } from './routes/v3/majliss'
+import { Route as V3ParentRouteImport } from './routes/v3/parent'
+import { Route as V3SeanceRouteImport } from './routes/v3/seance'
+import { Route as V3TajwidRouteImport } from './routes/v3/tajwid'
 import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
 import { Route as ApprendreChapitreChapterIdRouteImport } from './routes/apprendre/chapitre/$chapterId'
 import { Route as ApprendreLeconLessonIdRouteImport } from './routes/apprendre/lecon/$lessonId'
@@ -46,6 +63,8 @@ import { Route as ApprendreLivreBookIdRouteImport } from './routes/apprendre/liv
 import { Route as ApprendreSeanceSessionIdRouteImport } from './routes/apprendre/seance/$sessionId'
 import { Route as MajlissVillageSlugTeacherSlugRouteImport } from './routes/majliss/$villageSlug_.$teacherSlug'
 import { Route as MajlissEcouterRecordingIdRouteImport } from './routes/majliss/ecouter/$recordingId'
+import { Route as V3CoursBookIdRouteImport } from './routes/v3/cours/$bookId'
+import { Route as V3LectureSessionIdRouteImport } from './routes/v3/lecture/$sessionId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -126,6 +145,11 @@ const RattrapageRoute = RattrapageRouteImport.update({
   path: '/rattrapage',
   getParentRoute: () => rootRouteImport,
 } as any)
+const V3Route = V3RouteImport.update({
+  id: '/v3',
+  path: '/v3',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const Char91DotmcpChar93ListToolsRoute =
   Char91DotmcpChar93ListToolsRouteImport.update({
     id: '/.mcp/list-tools',
@@ -199,6 +223,86 @@ const StaffDepotRoute = StaffDepotRouteImport.update({
   path: '/staff/depot',
   getParentRoute: () => rootRouteImport,
 } as any)
+const V3IndexRoute = V3IndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => V3Route,
+} as any)
+const V3AlphabetRoute = V3AlphabetRouteImport.update({
+  id: '/alphabet',
+  path: '/alphabet',
+  getParentRoute: () => V3Route,
+} as any)
+const V3ApprendreRoute = V3ApprendreRouteImport.update({
+  id: '/apprendre',
+  path: '/apprendre',
+  getParentRoute: () => V3Route,
+} as any)
+const V3BoutiqueRoute = V3BoutiqueRouteImport.update({
+  id: '/boutique',
+  path: '/boutique',
+  getParentRoute: () => V3Route,
+} as any)
+const V3ClasseRoute = V3ClasseRouteImport.update({
+  id: '/classe',
+  path: '/classe',
+  getParentRoute: () => V3Route,
+} as any)
+const V3ConnexionRoute = V3ConnexionRouteImport.update({
+  id: '/connexion',
+  path: '/connexion',
+  getParentRoute: () => V3Route,
+} as any)
+const V3DecouverteRoute = V3DecouverteRouteImport.update({
+  id: '/decouverte',
+  path: '/decouverte',
+  getParentRoute: () => V3Route,
+} as any)
+const V3EleveRoute = V3EleveRouteImport.update({
+  id: '/eleve',
+  path: '/eleve',
+  getParentRoute: () => V3Route,
+} as any)
+const V3EspaceRoute = V3EspaceRouteImport.update({
+  id: '/espace',
+  path: '/espace',
+  getParentRoute: () => V3Route,
+} as any)
+const V3Livre0Route = V3Livre0RouteImport.update({
+  id: '/livre0',
+  path: '/livre0',
+  getParentRoute: () => V3Route,
+} as any)
+const V3Livre1Route = V3Livre1RouteImport.update({
+  id: '/livre1',
+  path: '/livre1',
+  getParentRoute: () => V3Route,
+} as any)
+const V3Livre2Route = V3Livre2RouteImport.update({
+  id: '/livre2',
+  path: '/livre2',
+  getParentRoute: () => V3Route,
+} as any)
+const V3MajlissRoute = V3MajlissRouteImport.update({
+  id: '/majliss',
+  path: '/majliss',
+  getParentRoute: () => V3Route,
+} as any)
+const V3ParentRoute = V3ParentRouteImport.update({
+  id: '/parent',
+  path: '/parent',
+  getParentRoute: () => V3Route,
+} as any)
+const V3SeanceRoute = V3SeanceRouteImport.update({
+  id: '/seance',
+  path: '/seance',
+  getParentRoute: () => V3Route,
+} as any)
+const V3TajwidRoute = V3TajwidRouteImport.update({
+  id: '/tajwid',
+  path: '/tajwid',
+  getParentRoute: () => V3Route,
+} as any)
 const Char91DotmcpChar93InvokeToolToolRoute =
   Char91DotmcpChar93InvokeToolToolRouteImport.update({
     id: '/.mcp/invoke-tool/$tool',
@@ -239,6 +343,16 @@ const MajlissEcouterRecordingIdRoute =
     path: '/ecouter/$recordingId',
     getParentRoute: () => MajlissRoute,
   } as any)
+const V3CoursBookIdRoute = V3CoursBookIdRouteImport.update({
+  id: '/cours/$bookId',
+  path: '/cours/$bookId',
+  getParentRoute: () => V3Route,
+} as any)
+const V3LectureSessionIdRoute = V3LectureSessionIdRouteImport.update({
+  id: '/lecture/$sessionId',
+  path: '/lecture/$sessionId',
+  getParentRoute: () => V3Route,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -256,6 +370,7 @@ export interface FileRoutesByFullPath {
   '/planning': typeof PlanningRoute
   '/professeur': typeof ProfesseurRoute
   '/rattrapage': typeof RattrapageRoute
+  '/v3': typeof V3RouteWithChildren
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/devoir': typeof AuthenticatedDevoirRoute
@@ -268,8 +383,24 @@ export interface FileRoutesByFullPath {
   '/cours/$courseId': typeof CoursCourseIdRoute
   '/majliss/$villageSlug': typeof MajlissVillageSlugRoute
   '/staff/depot': typeof StaffDepotRoute
+  '/v3/alphabet': typeof V3AlphabetRoute
+  '/v3/apprendre': typeof V3ApprendreRoute
+  '/v3/boutique': typeof V3BoutiqueRoute
+  '/v3/classe': typeof V3ClasseRoute
+  '/v3/connexion': typeof V3ConnexionRoute
+  '/v3/decouverte': typeof V3DecouverteRoute
+  '/v3/eleve': typeof V3EleveRoute
+  '/v3/espace': typeof V3EspaceRoute
+  '/v3/livre0': typeof V3Livre0Route
+  '/v3/livre1': typeof V3Livre1Route
+  '/v3/livre2': typeof V3Livre2Route
+  '/v3/majliss': typeof V3MajlissRoute
+  '/v3/parent': typeof V3ParentRoute
+  '/v3/seance': typeof V3SeanceRoute
+  '/v3/tajwid': typeof V3TajwidRoute
   '/apprendre/': typeof ApprendreIndexRoute
   '/majliss/': typeof MajlissIndexRoute
+  '/v3/': typeof V3IndexRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/apprendre/chapitre/$chapterId': typeof ApprendreChapitreChapterIdRoute
   '/apprendre/lecon/$lessonId': typeof ApprendreLeconLessonIdRoute
@@ -277,6 +408,8 @@ export interface FileRoutesByFullPath {
   '/apprendre/seance/$sessionId': typeof ApprendreSeanceSessionIdRoute
   '/majliss/$villageSlug/$teacherSlug': typeof MajlissVillageSlugTeacherSlugRoute
   '/majliss/ecouter/$recordingId': typeof MajlissEcouterRecordingIdRoute
+  '/v3/cours/$bookId': typeof V3CoursBookIdRoute
+  '/v3/lecture/$sessionId': typeof V3LectureSessionIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -304,8 +437,24 @@ export interface FileRoutesByTo {
   '/cours/$courseId': typeof CoursCourseIdRoute
   '/majliss/$villageSlug': typeof MajlissVillageSlugRoute
   '/staff/depot': typeof StaffDepotRoute
+  '/v3/alphabet': typeof V3AlphabetRoute
+  '/v3/apprendre': typeof V3ApprendreRoute
+  '/v3/boutique': typeof V3BoutiqueRoute
+  '/v3/classe': typeof V3ClasseRoute
+  '/v3/connexion': typeof V3ConnexionRoute
+  '/v3/decouverte': typeof V3DecouverteRoute
+  '/v3/eleve': typeof V3EleveRoute
+  '/v3/espace': typeof V3EspaceRoute
+  '/v3/livre0': typeof V3Livre0Route
+  '/v3/livre1': typeof V3Livre1Route
+  '/v3/livre2': typeof V3Livre2Route
+  '/v3/majliss': typeof V3MajlissRoute
+  '/v3/parent': typeof V3ParentRoute
+  '/v3/seance': typeof V3SeanceRoute
+  '/v3/tajwid': typeof V3TajwidRoute
   '/apprendre': typeof ApprendreIndexRoute
   '/majliss': typeof MajlissIndexRoute
+  '/v3': typeof V3IndexRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/apprendre/chapitre/$chapterId': typeof ApprendreChapitreChapterIdRoute
   '/apprendre/lecon/$lessonId': typeof ApprendreLeconLessonIdRoute
@@ -313,6 +462,8 @@ export interface FileRoutesByTo {
   '/apprendre/seance/$sessionId': typeof ApprendreSeanceSessionIdRoute
   '/majliss/$villageSlug/$teacherSlug': typeof MajlissVillageSlugTeacherSlugRoute
   '/majliss/ecouter/$recordingId': typeof MajlissEcouterRecordingIdRoute
+  '/v3/cours/$bookId': typeof V3CoursBookIdRoute
+  '/v3/lecture/$sessionId': typeof V3LectureSessionIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -332,6 +483,7 @@ export interface FileRoutesById {
   '/planning': typeof PlanningRoute
   '/professeur': typeof ProfesseurRoute
   '/rattrapage': typeof RattrapageRoute
+  '/v3': typeof V3RouteWithChildren
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/_authenticated/devoir': typeof AuthenticatedDevoirRoute
@@ -344,8 +496,24 @@ export interface FileRoutesById {
   '/cours/$courseId': typeof CoursCourseIdRoute
   '/majliss/$villageSlug': typeof MajlissVillageSlugRoute
   '/staff/depot': typeof StaffDepotRoute
+  '/v3/alphabet': typeof V3AlphabetRoute
+  '/v3/apprendre': typeof V3ApprendreRoute
+  '/v3/boutique': typeof V3BoutiqueRoute
+  '/v3/classe': typeof V3ClasseRoute
+  '/v3/connexion': typeof V3ConnexionRoute
+  '/v3/decouverte': typeof V3DecouverteRoute
+  '/v3/eleve': typeof V3EleveRoute
+  '/v3/espace': typeof V3EspaceRoute
+  '/v3/livre0': typeof V3Livre0Route
+  '/v3/livre1': typeof V3Livre1Route
+  '/v3/livre2': typeof V3Livre2Route
+  '/v3/majliss': typeof V3MajlissRoute
+  '/v3/parent': typeof V3ParentRoute
+  '/v3/seance': typeof V3SeanceRoute
+  '/v3/tajwid': typeof V3TajwidRoute
   '/apprendre/': typeof ApprendreIndexRoute
   '/majliss/': typeof MajlissIndexRoute
+  '/v3/': typeof V3IndexRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/apprendre/chapitre/$chapterId': typeof ApprendreChapitreChapterIdRoute
   '/apprendre/lecon/$lessonId': typeof ApprendreLeconLessonIdRoute
@@ -353,6 +521,8 @@ export interface FileRoutesById {
   '/apprendre/seance/$sessionId': typeof ApprendreSeanceSessionIdRoute
   '/majliss/$villageSlug_/$teacherSlug': typeof MajlissVillageSlugTeacherSlugRoute
   '/majliss/ecouter/$recordingId': typeof MajlissEcouterRecordingIdRoute
+  '/v3/cours/$bookId': typeof V3CoursBookIdRoute
+  '/v3/lecture/$sessionId': typeof V3LectureSessionIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -372,6 +542,7 @@ export interface FileRouteTypes {
     | '/planning'
     | '/professeur'
     | '/rattrapage'
+    | '/v3'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/devoir'
@@ -384,8 +555,24 @@ export interface FileRouteTypes {
     | '/cours/$courseId'
     | '/majliss/$villageSlug'
     | '/staff/depot'
+    | '/v3/alphabet'
+    | '/v3/apprendre'
+    | '/v3/boutique'
+    | '/v3/classe'
+    | '/v3/connexion'
+    | '/v3/decouverte'
+    | '/v3/eleve'
+    | '/v3/espace'
+    | '/v3/livre0'
+    | '/v3/livre1'
+    | '/v3/livre2'
+    | '/v3/majliss'
+    | '/v3/parent'
+    | '/v3/seance'
+    | '/v3/tajwid'
     | '/apprendre/'
     | '/majliss/'
+    | '/v3/'
     | '/.mcp/invoke-tool/$tool'
     | '/apprendre/chapitre/$chapterId'
     | '/apprendre/lecon/$lessonId'
@@ -393,6 +580,8 @@ export interface FileRouteTypes {
     | '/apprendre/seance/$sessionId'
     | '/majliss/$villageSlug/$teacherSlug'
     | '/majliss/ecouter/$recordingId'
+    | '/v3/cours/$bookId'
+    | '/v3/lecture/$sessionId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -420,8 +609,24 @@ export interface FileRouteTypes {
     | '/cours/$courseId'
     | '/majliss/$villageSlug'
     | '/staff/depot'
+    | '/v3/alphabet'
+    | '/v3/apprendre'
+    | '/v3/boutique'
+    | '/v3/classe'
+    | '/v3/connexion'
+    | '/v3/decouverte'
+    | '/v3/eleve'
+    | '/v3/espace'
+    | '/v3/livre0'
+    | '/v3/livre1'
+    | '/v3/livre2'
+    | '/v3/majliss'
+    | '/v3/parent'
+    | '/v3/seance'
+    | '/v3/tajwid'
     | '/apprendre'
     | '/majliss'
+    | '/v3'
     | '/.mcp/invoke-tool/$tool'
     | '/apprendre/chapitre/$chapterId'
     | '/apprendre/lecon/$lessonId'
@@ -429,6 +634,8 @@ export interface FileRouteTypes {
     | '/apprendre/seance/$sessionId'
     | '/majliss/$villageSlug/$teacherSlug'
     | '/majliss/ecouter/$recordingId'
+    | '/v3/cours/$bookId'
+    | '/v3/lecture/$sessionId'
   id:
     | '__root__'
     | '/'
@@ -447,6 +654,7 @@ export interface FileRouteTypes {
     | '/planning'
     | '/professeur'
     | '/rattrapage'
+    | '/v3'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/_authenticated/devoir'
@@ -459,8 +667,24 @@ export interface FileRouteTypes {
     | '/cours/$courseId'
     | '/majliss/$villageSlug'
     | '/staff/depot'
+    | '/v3/alphabet'
+    | '/v3/apprendre'
+    | '/v3/boutique'
+    | '/v3/classe'
+    | '/v3/connexion'
+    | '/v3/decouverte'
+    | '/v3/eleve'
+    | '/v3/espace'
+    | '/v3/livre0'
+    | '/v3/livre1'
+    | '/v3/livre2'
+    | '/v3/majliss'
+    | '/v3/parent'
+    | '/v3/seance'
+    | '/v3/tajwid'
     | '/apprendre/'
     | '/majliss/'
+    | '/v3/'
     | '/.mcp/invoke-tool/$tool'
     | '/apprendre/chapitre/$chapterId'
     | '/apprendre/lecon/$lessonId'
@@ -468,6 +692,8 @@ export interface FileRouteTypes {
     | '/apprendre/seance/$sessionId'
     | '/majliss/$villageSlug_/$teacherSlug'
     | '/majliss/ecouter/$recordingId'
+    | '/v3/cours/$bookId'
+    | '/v3/lecture/$sessionId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -487,6 +713,7 @@ export interface RootRouteChildren {
   PlanningRoute: typeof PlanningRoute
   ProfesseurRoute: typeof ProfesseurRoute
   RattrapageRoute: typeof RattrapageRoute
+  V3Route: typeof V3RouteWithChildren
   Char91DotmcpChar93ListToolsRoute: typeof Char91DotmcpChar93ListToolsRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   CoursCourseIdRoute: typeof CoursCourseIdRoute
@@ -608,6 +835,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RattrapageRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/v3': {
+      id: '/v3'
+      path: '/v3'
+      fullPath: '/v3'
+      preLoaderRoute: typeof V3RouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/.mcp/list-tools': {
       id: '/.mcp/list-tools'
       path: '/.mcp/list-tools'
@@ -706,6 +940,118 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StaffDepotRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/v3/': {
+      id: '/v3/'
+      path: '/'
+      fullPath: '/v3/'
+      preLoaderRoute: typeof V3IndexRouteImport
+      parentRoute: typeof V3Route
+    }
+    '/v3/alphabet': {
+      id: '/v3/alphabet'
+      path: '/alphabet'
+      fullPath: '/v3/alphabet'
+      preLoaderRoute: typeof V3AlphabetRouteImport
+      parentRoute: typeof V3Route
+    }
+    '/v3/apprendre': {
+      id: '/v3/apprendre'
+      path: '/apprendre'
+      fullPath: '/v3/apprendre'
+      preLoaderRoute: typeof V3ApprendreRouteImport
+      parentRoute: typeof V3Route
+    }
+    '/v3/boutique': {
+      id: '/v3/boutique'
+      path: '/boutique'
+      fullPath: '/v3/boutique'
+      preLoaderRoute: typeof V3BoutiqueRouteImport
+      parentRoute: typeof V3Route
+    }
+    '/v3/classe': {
+      id: '/v3/classe'
+      path: '/classe'
+      fullPath: '/v3/classe'
+      preLoaderRoute: typeof V3ClasseRouteImport
+      parentRoute: typeof V3Route
+    }
+    '/v3/connexion': {
+      id: '/v3/connexion'
+      path: '/connexion'
+      fullPath: '/v3/connexion'
+      preLoaderRoute: typeof V3ConnexionRouteImport
+      parentRoute: typeof V3Route
+    }
+    '/v3/decouverte': {
+      id: '/v3/decouverte'
+      path: '/decouverte'
+      fullPath: '/v3/decouverte'
+      preLoaderRoute: typeof V3DecouverteRouteImport
+      parentRoute: typeof V3Route
+    }
+    '/v3/eleve': {
+      id: '/v3/eleve'
+      path: '/eleve'
+      fullPath: '/v3/eleve'
+      preLoaderRoute: typeof V3EleveRouteImport
+      parentRoute: typeof V3Route
+    }
+    '/v3/espace': {
+      id: '/v3/espace'
+      path: '/espace'
+      fullPath: '/v3/espace'
+      preLoaderRoute: typeof V3EspaceRouteImport
+      parentRoute: typeof V3Route
+    }
+    '/v3/livre0': {
+      id: '/v3/livre0'
+      path: '/livre0'
+      fullPath: '/v3/livre0'
+      preLoaderRoute: typeof V3Livre0RouteImport
+      parentRoute: typeof V3Route
+    }
+    '/v3/livre1': {
+      id: '/v3/livre1'
+      path: '/livre1'
+      fullPath: '/v3/livre1'
+      preLoaderRoute: typeof V3Livre1RouteImport
+      parentRoute: typeof V3Route
+    }
+    '/v3/livre2': {
+      id: '/v3/livre2'
+      path: '/livre2'
+      fullPath: '/v3/livre2'
+      preLoaderRoute: typeof V3Livre2RouteImport
+      parentRoute: typeof V3Route
+    }
+    '/v3/majliss': {
+      id: '/v3/majliss'
+      path: '/majliss'
+      fullPath: '/v3/majliss'
+      preLoaderRoute: typeof V3MajlissRouteImport
+      parentRoute: typeof V3Route
+    }
+    '/v3/parent': {
+      id: '/v3/parent'
+      path: '/parent'
+      fullPath: '/v3/parent'
+      preLoaderRoute: typeof V3ParentRouteImport
+      parentRoute: typeof V3Route
+    }
+    '/v3/seance': {
+      id: '/v3/seance'
+      path: '/seance'
+      fullPath: '/v3/seance'
+      preLoaderRoute: typeof V3SeanceRouteImport
+      parentRoute: typeof V3Route
+    }
+    '/v3/tajwid': {
+      id: '/v3/tajwid'
+      path: '/tajwid'
+      fullPath: '/v3/tajwid'
+      preLoaderRoute: typeof V3TajwidRouteImport
+      parentRoute: typeof V3Route
+    }
     '/.mcp/invoke-tool/$tool': {
       id: '/.mcp/invoke-tool/$tool'
       path: '/.mcp/invoke-tool/$tool'
@@ -754,6 +1100,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/majliss/ecouter/$recordingId'
       preLoaderRoute: typeof MajlissEcouterRecordingIdRouteImport
       parentRoute: typeof MajlissRoute
+    }
+    '/v3/cours/$bookId': {
+      id: '/v3/cours/$bookId'
+      path: '/cours/$bookId'
+      fullPath: '/v3/cours/$bookId'
+      preLoaderRoute: typeof V3CoursBookIdRouteImport
+      parentRoute: typeof V3Route
+    }
+    '/v3/lecture/$sessionId': {
+      id: '/v3/lecture/$sessionId'
+      path: '/lecture/$sessionId'
+      fullPath: '/v3/lecture/$sessionId'
+      preLoaderRoute: typeof V3LectureSessionIdRouteImport
+      parentRoute: typeof V3Route
     }
   }
 }
@@ -818,6 +1178,50 @@ const MajlissRouteChildren: MajlissRouteChildren = {
 const MajlissRouteWithChildren =
   MajlissRoute._addFileChildren(MajlissRouteChildren)
 
+interface V3RouteChildren {
+  V3AlphabetRoute: typeof V3AlphabetRoute
+  V3ApprendreRoute: typeof V3ApprendreRoute
+  V3BoutiqueRoute: typeof V3BoutiqueRoute
+  V3ClasseRoute: typeof V3ClasseRoute
+  V3ConnexionRoute: typeof V3ConnexionRoute
+  V3DecouverteRoute: typeof V3DecouverteRoute
+  V3EleveRoute: typeof V3EleveRoute
+  V3EspaceRoute: typeof V3EspaceRoute
+  V3Livre0Route: typeof V3Livre0Route
+  V3Livre1Route: typeof V3Livre1Route
+  V3Livre2Route: typeof V3Livre2Route
+  V3MajlissRoute: typeof V3MajlissRoute
+  V3ParentRoute: typeof V3ParentRoute
+  V3SeanceRoute: typeof V3SeanceRoute
+  V3TajwidRoute: typeof V3TajwidRoute
+  V3IndexRoute: typeof V3IndexRoute
+  V3CoursBookIdRoute: typeof V3CoursBookIdRoute
+  V3LectureSessionIdRoute: typeof V3LectureSessionIdRoute
+}
+
+const V3RouteChildren: V3RouteChildren = {
+  V3AlphabetRoute: V3AlphabetRoute,
+  V3ApprendreRoute: V3ApprendreRoute,
+  V3BoutiqueRoute: V3BoutiqueRoute,
+  V3ClasseRoute: V3ClasseRoute,
+  V3ConnexionRoute: V3ConnexionRoute,
+  V3DecouverteRoute: V3DecouverteRoute,
+  V3EleveRoute: V3EleveRoute,
+  V3EspaceRoute: V3EspaceRoute,
+  V3Livre0Route: V3Livre0Route,
+  V3Livre1Route: V3Livre1Route,
+  V3Livre2Route: V3Livre2Route,
+  V3MajlissRoute: V3MajlissRoute,
+  V3ParentRoute: V3ParentRoute,
+  V3SeanceRoute: V3SeanceRoute,
+  V3TajwidRoute: V3TajwidRoute,
+  V3IndexRoute: V3IndexRoute,
+  V3CoursBookIdRoute: V3CoursBookIdRoute,
+  V3LectureSessionIdRoute: V3LectureSessionIdRoute,
+}
+
+const V3RouteWithChildren = V3Route._addFileChildren(V3RouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
@@ -835,6 +1239,7 @@ const rootRouteChildren: RootRouteChildren = {
   PlanningRoute: PlanningRoute,
   ProfesseurRoute: ProfesseurRoute,
   RattrapageRoute: RattrapageRoute,
+  V3Route: V3RouteWithChildren,
   Char91DotmcpChar93ListToolsRoute: Char91DotmcpChar93ListToolsRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,

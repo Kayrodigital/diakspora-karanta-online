@@ -70,27 +70,42 @@ export type LearningCatalog = {
 
 function flagIsEnabled(flags: Json): boolean {
   return Boolean(
-    flags && typeof flags === "object" && !Array.isArray(flags) && flags.pedagogy_v1 === true,
+    flags &&
+    typeof flags === "object" &&
+    !Array.isArray(flags) &&
+    flags.pedagogy_v1 === true,
   );
 }
 
 function progressFlagIsEnabled(flags: Json): boolean {
   return Boolean(
-    flags && typeof flags === "object" && !Array.isArray(flags) && flags.progress_v1 === true,
+    flags &&
+    typeof flags === "object" &&
+    !Array.isArray(flags) &&
+    flags.progress_v1 === true,
   );
 }
 
-export async function loadLearningCatalog(profileId?: string): Promise<LearningCatalog> {
-  const { data: organization, error: organizationError } = await supabase
+// A public preview may supply its own isolated, anonymous client. Never use portal access in this mode.
+export async function loadLearningCatalog(
+  profileId?: string,
+  preview?: { client: typeof supabase; organizationId: string },
+): Promise<LearningCatalog> {
+  const client = preview?.client ?? supabase;
+  const scope = preview ? { organization_id: preview.organizationId } : {};
+  const { data: organization, error: organizationError } = await client
     .from("organizations")
     .select("feature_flags")
     .eq("slug", "diakspora")
+    .match(preview ? { id: preview.organizationId } : {})
     .maybeSingle();
 
   if (organizationError) throw organizationError;
 
   const enabled = flagIsEnabled(organization?.feature_flags ?? null);
-  const progressEnabled = progressFlagIsEnabled(organization?.feature_flags ?? null);
+  const progressEnabled = progressFlagIsEnabled(
+    organization?.feature_flags ?? null,
+  );
   if (!enabled) {
     return {
       enabled,
@@ -105,37 +120,53 @@ export async function loadLearningCatalog(profileId?: string): Promise<LearningC
     };
   }
 
-  const [subjectsResult, booksResult, chaptersResult, lessonsResult, sessionsResult, access] =
-    await Promise.all([
-      supabase
-        .from("subjects")
-        .select("id, name, slug, description, color, order_index")
-        .eq("status", "published")
-        .order("order_index"),
-      supabase
-        .from("books")
-        .select("id, subject_id, title, subtitle, author, description, cover_url, level")
-        .eq("status", "published")
-        .order("created_at"),
-      supabase
-        .from("chapters")
-        .select("id, book_id, title, description, order_index")
-        .eq("status", "published")
-        .order("order_index"),
-      supabase
-        .from("lessons")
-        .select("id, chapter_id, title, summary, duration_minutes, order_index, is_preview")
-        .eq("status", "published")
-        .order("order_index"),
-      supabase
-        .from("sessions")
-        .select(
-          "id, organization_id, lesson_id, title, source_title, summary, learning_points, reflection_questions, duration_minutes, order_index, access_tier, requires_validation",
-        )
-        .eq("status", "published")
-        .order("order_index"),
-      profileId ? Promise.resolve(null) : loadPortalAccess("family"),
-    ]);
+  const [
+    subjectsResult,
+    booksResult,
+    chaptersResult,
+    lessonsResult,
+    sessionsResult,
+    access,
+  ] = await Promise.all([
+    client
+      .from("subjects")
+      .select("id, name, slug, description, color, order_index")
+      .eq("status", "published")
+      .match(scope)
+      .order("order_index"),
+    client
+      .from("books")
+      .select(
+        "id, subject_id, title, subtitle, author, description, cover_url, level",
+      )
+      .eq("status", "published")
+      .match(scope)
+      .order("created_at"),
+    client
+      .from("chapters")
+      .select("id, book_id, title, description, order_index")
+      .eq("status", "published")
+      .match(scope)
+      .order("order_index"),
+    client
+      .from("lessons")
+      .select(
+        "id, chapter_id, title, summary, duration_minutes, order_index, is_preview",
+      )
+      .eq("status", "published")
+      .match(scope)
+      .order("order_index"),
+    client
+      .from("sessions")
+      .select(
+        "id, organization_id, lesson_id, title, source_title, summary, learning_points, reflection_questions, duration_minutes, order_index, access_tier, requires_validation",
+      )
+      .eq("status", "published")
+      .match(scope)
+      .match(preview ? { access_tier: "free" } : {})
+      .order("order_index"),
+    preview || profileId ? Promise.resolve(null) : loadPortalAccess("family"),
+  ]);
 
   const firstError = [
     subjectsResult.error,
@@ -146,10 +177,12 @@ export async function loadLearningCatalog(profileId?: string): Promise<LearningC
   ].find(Boolean);
   if (firstError) throw firstError;
 
-  const activeProfileId = profileId ?? access?.activeProfileId ?? null;
+  const activeProfileId = preview
+    ? null
+    : (profileId ?? access?.activeProfileId ?? null);
   const progressResult =
     progressEnabled && activeProfileId
-      ? await supabase
+      ? await client
           .from("profile_session_progress")
           .select("*")
           .eq("profile_id", activeProfileId)
@@ -168,10 +201,14 @@ export async function loadLearningCatalog(profileId?: string): Promise<LearningC
     sessions: (sessionsResult.data ?? []).map((session) => ({
       ...session,
       learning_points: Array.isArray(session.learning_points)
-        ? session.learning_points.filter((item): item is string => typeof item === "string")
+        ? session.learning_points.filter(
+            (item): item is string => typeof item === "string",
+          )
         : [],
       reflection_questions: Array.isArray(session.reflection_questions)
-        ? session.reflection_questions.filter((item): item is string => typeof item === "string")
+        ? session.reflection_questions.filter(
+            (item): item is string => typeof item === "string",
+          )
         : [],
     })) as LearningSession[],
     progress: (progressResult.data ?? []) as SessionProgress[],

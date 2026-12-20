@@ -1,0 +1,7 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { Other } from "@/features/v3/Other";
+
+export const Route = createFileRoute("/v3/majliss")({
+  head: () => ({ meta: [{ title: "Majliss · Karanta V3" }] }),
+  component: () => <Other page="majliss" />,
+});

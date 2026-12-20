@@ -19,10 +19,13 @@ const ACTIVE_PROFILE_KEY = "karanta.active-profile";
 export async function getProfileForAuthUser(
   authUserId: string,
   organizationId?: string,
+  client = supabase,
 ): Promise<AccessibleProfile | null> {
-  let query = supabase
+  let query = client
     .from("profiles")
-    .select("id, auth_user_id, organization_id, full_name, preferred_name, profile_type, status")
+    .select(
+      "id, auth_user_id, organization_id, full_name, preferred_name, profile_type, status",
+    )
     .eq("auth_user_id", authUserId);
   if (organizationId) query = query.eq("organization_id", organizationId);
   const { data, error } = await query.maybeSingle();
@@ -33,17 +36,21 @@ export async function getProfileForAuthUser(
 export async function getOwnProfile(
   authUserId: string,
   organizationId?: string,
+  client = supabase,
 ): Promise<AccessibleProfile | null> {
-  return getProfileForAuthUser(authUserId, organizationId);
+  return getProfileForAuthUser(authUserId, organizationId, client);
 }
 
-export async function getAccessibleProfiles(organizationId: string): Promise<AccessibleProfile[]> {
-  const { data: authData, error: authError } = await supabase.auth.getUser();
+export async function getAccessibleProfiles(
+  organizationId: string,
+  client = supabase,
+): Promise<AccessibleProfile[]> {
+  const { data: authData, error: authError } = await client.auth.getUser();
   if (authError) throw authError;
   if (!authData.user) return [];
-  const own = await getOwnProfile(authData.user.id, organizationId);
+  const own = await getOwnProfile(authData.user.id, organizationId, client);
   if (!own) return [];
-  const { data: relationships, error: relationshipsError } = await supabase
+  const { data: relationships, error: relationshipsError } = await client
     .from("family_relationships")
     .select("child_profile_id")
     .eq("organization_id", organizationId)
@@ -56,9 +63,11 @@ export async function getAccessibleProfiles(organizationId: string): Promise<Acc
       .map((relationship) => relationship.child_profile_id)
       .filter((id): id is string => Boolean(id)),
   ];
-  const { data, error } = await supabase
+  const { data, error } = await client
     .from("profiles")
-    .select("id, auth_user_id, organization_id, full_name, preferred_name, profile_type, status")
+    .select(
+      "id, auth_user_id, organization_id, full_name, preferred_name, profile_type, status",
+    )
     .eq("organization_id", organizationId)
     .in("id", ids)
     .neq("status", "archived")
@@ -67,8 +76,13 @@ export async function getAccessibleProfiles(organizationId: string): Promise<Acc
   return data ?? [];
 }
 
-export async function canUseProfile(profileId: string, organizationId: string): Promise<boolean> {
-  return (await getAccessibleProfiles(organizationId)).some((profile) => profile.id === profileId);
+export async function canUseProfile(
+  profileId: string,
+  organizationId: string,
+): Promise<boolean> {
+  return (await getAccessibleProfiles(organizationId)).some(
+    (profile) => profile.id === profileId,
+  );
 }
 
 export async function getLegacyLearnerId(
@@ -89,7 +103,10 @@ function storageKey(organizationId: string) {
   return `${ACTIVE_PROFILE_KEY}:${organizationId}`;
 }
 
-export function rememberActiveProfile(organizationId: string, profileId: string) {
+export function rememberActiveProfile(
+  organizationId: string,
+  profileId: string,
+) {
   if (typeof window !== "undefined")
     window.localStorage.setItem(storageKey(organizationId), profileId);
 }
@@ -100,10 +117,13 @@ export async function resolveActiveProfile(input: {
   profileIdentityV2: boolean;
 }): Promise<AccessibleProfile> {
   const own = await getOwnProfile(input.authUserId, input.organizationId);
-  if (!own) throw new Error("Aucun profil canonique n’est associé à ce compte.");
+  if (!own)
+    throw new Error("Aucun profil canonique n’est associé à ce compte.");
 
   if (!input.profileIdentityV2 || typeof window === "undefined") return own;
-  const requestedId = window.localStorage.getItem(storageKey(input.organizationId));
+  const requestedId = window.localStorage.getItem(
+    storageKey(input.organizationId),
+  );
   if (!requestedId || requestedId === own.id) return own;
 
   // A forged localStorage value is accepted only if the database exposes it through RLS.

@@ -1,112 +1,25 @@
-import React, { useEffect, useState } from "react";
 import {
   ArrowLeft,
-  ChevronRight,
-  Play,
   BookOpen,
-  Globe,
-  RefreshCw,
-  LockKeyhole,
-  Clock,
   CheckCircle2,
+  ChevronRight,
+  Clock,
+  Globe,
+  LockKeyhole,
+  Play,
+  RefreshCw,
 } from "lucide-react";
-import "./catalogue.css";
-
-// Only the QA Data API and its public key. No credentials, profiles or media URLs are fetched.
-const qaURL =
-  "https://wtwrxxuqdvtfkkeimird.supabase.co/rest/v1/subjects?select=id,name,order_index,books!subject_id(id,title,description,level,chapters!book_id(id,title,order_index,lessons!chapter_id(id,title,order_index,sessions!lesson_id(id,title,order_index,duration_minutes,access_tier,summary,lesson_resources!session_id(id,title,order_index,resource_type)))))&organization_id=eq.889bf42c-6b84-480b-9cda-8a5b47046eee&status=eq.published&books.status=eq.published&books.chapters.status=eq.published&books.chapters.lessons.status=eq.published&books.chapters.lessons.sessions.status=eq.published&books.chapters.lessons.sessions.access_tier=eq.free&books.chapters.lessons.sessions.lesson_resources.status=eq.active&books.chapters.lessons.sessions.lesson_resources.access_tier=eq.free&books.chapters.lessons.sessions.lesson_resources.distribution_authorized=is.true&order=order_index.asc,id.asc";
-const publishable = "sb_publishable_NuOnwzzJgfRknyw_k0xexQ_IZTjGfXQ";
-type Node = { id: string; title: string; order_index: number };
-type Session = Node & {
-  summary: string | null;
-  duration_minutes: number | null;
-  access_tier: string;
-  lesson_resources: (Node & { resource_type: string })[];
-};
-type Lesson = Node & { sessions: Session[] };
-type Chapter = Node & { lessons: Lesson[] };
-type Book = {
-  id: string;
-  title: string;
-  description: string | null;
-  level: string | null;
-  chapters: Chapter[];
-};
-type Subject = { id: string; name: string; books: Book[] };
-function order<T extends Node>(list: T[]) {
-  return [...list].sort(
-    (a, b) => a.order_index - b.order_index || a.id.localeCompare(b.id),
-  );
-}
-let recent: Subject[] | undefined;
-function useQA(active: boolean) {
-  const [rows, set] = useState(recent),
-    [state, status] = useState(recent ? "ready" : "loading"),
-    [attempt, retry] = useState(0);
-  useEffect(() => {
-    if (!active || (!attempt && recent)) return;
-    const controller = new AbortController();
-    let alive = true;
-    const timeout = setTimeout(() => controller.abort(), 20000);
-    status("loading");
-    async function read() {
-      const response = await fetch(qaURL, {
-        headers: { apikey: publishable },
-        credentials: "omit",
-        cache: "no-store",
-        redirect: "error",
-        referrerPolicy: "no-referrer",
-        signal: controller.signal,
-      });
-      if (!response.ok) throw Error("catalogue");
-      const subjects: Subject[] = await response.json();
-      if (!Array.isArray(subjects)) throw Error("format");
-      for (const d of subjects) {
-        d.books.sort((a, b) => a.title.localeCompare(b.title, "fr"));
-        for (const b of d.books) {
-          b.chapters = order(b.chapters);
-          for (const c of b.chapters) {
-            c.lessons = order(c.lessons);
-            for (const l of c.lessons) {
-              l.sessions = order(
-                l.sessions.filter((s) => s.access_tier === "free"),
-              );
-              for (const s of l.sessions)
-                s.lesson_resources = order(s.lesson_resources);
-            }
-          }
-        }
-      }
-      if (alive) {
-        recent = subjects;
-        set(subjects);
-        status("ready");
-      }
-    }
-    read()
-      .catch(() => {
-        if (alive) {
-          recent = undefined;
-          set(undefined);
-          status("error");
-        }
-      })
-      .finally(() => clearTimeout(timeout));
-    return () => {
-      alive = false;
-      clearTimeout(timeout);
-      controller.abort();
-    };
-  }, [attempt, active]);
-  return { rows, state, refresh: () => retry((n) => n + 1) };
-}
+import { useEffect, useState } from "react";
+import type { Book, Chapter, Lesson, Session } from "./platform/catalogue";
+import { useQA } from "./platform/catalogue";
+import { person, profiles, save, saved } from "./platform/demo";
+import { V3Link } from "./ui/Link";
 const filters = ["Tous", "En solo", "En classe"];
 let filter = 0,
   scroll = 0;
 export function clearCatalogue() {
   filter = 0;
   scroll = 0;
-  recent = undefined;
 }
 function Card({
   to,
@@ -124,12 +37,12 @@ function Card({
   glyph: string;
 }) {
   return (
-    <a
+    <V3Link
       className="courseCard"
-      href={"#" + to}
+      screen={to}
       onClick={() => (scroll = window.scrollY)}
     >
-      <img src={"media/" + img + ".webp"} alt="" />
+      <img src={"/v3/media/" + img + ".webp"} alt="" />
       <span className="script" dir="rtl" lang="ar">
         {glyph}
       </span>
@@ -139,7 +52,7 @@ function Card({
         <small>{detail}</small>
       </div>
       <ChevronRight />
-    </a>
+    </V3Link>
   );
 }
 function Top({
@@ -158,14 +71,14 @@ function Top({
   return (
     <div className={"banner art" + image}>
       <div className="wrap">
-        <a href={"#" + back}>
+        <V3Link screen={back}>
           <ArrowLeft />
           {back === "accueil"
             ? "Accueil"
             : back === "apprendre"
               ? "Catalogue"
               : "Retour au livre"}
-        </a>
+        </V3Link>
         <small className="label">{tag}</small>
         <h1>
           {back === "accueil" ? (
@@ -213,17 +126,17 @@ function FreeLesson() {
           Arabe vocalisé et explication en français.
         </p>
         <h2>Votre première séance</h2>
-        <a className="row" href="#seance">
+        <V3Link className="row" screen="seance">
           <Play />
           <div>
             Comprendre une phrase<small>Audio · Lecture · Exercice</small>
           </div>
           <ChevronRight />
-        </a>
-        <a href="#seance" className="btn gold">
+        </V3Link>
+        <V3Link screen="seance" className="btn gold">
           <Play />
           Essayer une leçon
-        </a>
+        </V3Link>
       </section>
     </>
   );
@@ -301,9 +214,9 @@ function QASession({
             : "Marquer la présentation comme lue"}
         </button>
         <p>Repère local uniquement. La séance reste à valider.</p>
-        <a className="btn soft" href="#apprendre">
+        <V3Link className="btn soft" screen="apprendre">
           Retour au catalogue
-        </a>
+        </V3Link>
       </section>
     </>
   );
@@ -379,10 +292,10 @@ export function Catalogue({
                           <p>Aucune séance en accès libre.</p>
                         )}
                         {l.sessions.map((s) => (
-                          <a
+                          <V3Link
                             key={s.id}
                             className="row"
-                            href={"#lecture/" + s.id}
+                            screen={"lecture/" + s.id}
                           >
                             <BookOpen />
                             <div>
@@ -397,7 +310,7 @@ export function Catalogue({
                               </small>
                             </div>
                             <ChevronRight />
-                          </a>
+                          </V3Link>
                         ))}
                       </div>
                     ))}
@@ -431,9 +344,9 @@ export function Catalogue({
           {state === "ready" && (
             <p>Ce contenu n’est pas accessible en visiteur.</p>
           )}
-          <a className="btn" href="#apprendre">
+          <V3Link className="btn" screen="apprendre">
             Retour au catalogue
-          </a>
+          </V3Link>
         </section>
       </div>
     );
@@ -447,14 +360,14 @@ export function Catalogue({
       />
       <div className="wrap catalogGrid">
         <section className="list">
-          <a
-            href="#alphabet"
+          <V3Link
+            screen="alphabet"
             className="start"
             onClick={() => (scroll = window.scrollY)}
           >
             <BookOpen />
             Commencer par les lettres
-          </a>
+          </V3Link>
           <div className="filters">
             {filters.map((t, i) => (
               <button
@@ -578,13 +491,13 @@ export function Catalogue({
               <p>Aucune classe privée n’est accessible en mode visiteur.</p>
             </>
           )}
-          <a className="spaceLink" href="#espace">
+          <V3Link className="spaceLink" screen="espace">
             Mon espace · {profile}
             <ChevronRight />
-          </a>
+          </V3Link>
         </section>
         <section className="maj">
-          <img src="media/I05.webp" alt="" />
+          <img src="/v3/media/I05.webp" alt="" />
           <div>
             <small className="label">En accès libre</small>
             <h2>Les assises</h2>
@@ -592,13 +505,23 @@ export function Catalogue({
               Découvrez les enseignements en diakanké, classés par village et
               par professeur.
             </p>
-            <a href="#majliss" className="btn gold">
+            <V3Link screen="majliss" className="btn gold">
               <Play />
               Ouvrir Majliss
-            </a>
+            </V3Link>
           </div>
         </section>
       </div>
     </div>
+  );
+}
+export function CataloguePage({ page }: { page: string }) {
+  return (
+    <Catalogue
+      page={page}
+      profile={profiles[person]}
+      read={saved}
+      write={save}
+    />
   );
 }

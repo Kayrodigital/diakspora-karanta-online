@@ -1,103 +1,103 @@
-.catalog .banner {
+.kv3 .catalog .banner {
   background:
     linear-gradient(90deg, #0a3026 5%, #0a3026d9 35%, #0a302610 80%),
-    url(media/I03.webp) center 46% / cover;
+    url(/v3/media/I03.webp) center 46% / cover;
   color: white;
   padding: 28px 0 94px;
   min-height: 290px;
 }
-.banner .label,
-.maj .label {
+.kv3 .banner .label,
+.kv3 .maj .label {
   color: var(--gold);
 }
-.banner h1 {
+.kv3 .banner h1 {
   font-size: clamp(38px, 4vw, 60px);
   margin: 14px 0;
   max-width: 780px;
 }
-.banner p {
+.kv3 .banner p {
   margin: 0;
 }
-.banner a,
-.start,
-.spaceLink,
-.fact,
-.qaInfo {
+.kv3 .banner a,
+.kv3 .start,
+.kv3 .spaceLink,
+.kv3 .fact,
+.kv3 .qaInfo {
   display: flex;
   align-items: center;
   gap: 10px;
 }
-.banner a {
+.kv3 .banner a {
   width: fit-content;
   color: white;
   font-size: 14px;
   min-height: 44px;
   margin-bottom: 12px;
 }
-.catalog .artI09 {
+.kv3 .catalog .artI09 {
   background-image:
     linear-gradient(90deg, #0a3026, #0a302690 55%, transparent),
-    url(media/I09.webp);
+    url(/v3/media/I09.webp);
   background-position: 50% 20%;
 }
-.catalogGrid {
+.kv3 .catalogGrid {
   display: grid;
   grid-template-columns: 1.55fr 1fr;
   gap: 28px;
   margin-top: -58px;
   align-items: start;
 }
-.list,
-.maj,
-.sheet {
+.kv3 .list,
+.kv3 .maj,
+.kv3 .sheet {
   border-radius: 20px;
   overflow: hidden;
   background: var(--paper);
   padding: 30px;
 }
-.maj {
+.kv3 .maj {
   padding: 0;
   background: var(--green);
   color: white;
 }
-.maj > img {
+.kv3 .maj > img {
   width: 100%;
   height: 258px;
   object-fit: cover;
 }
-.maj > div {
+.kv3 .maj > div {
   padding: 30px;
 }
-.maj h2 {
+.kv3 .maj h2 {
   color: white;
   margin-top: 12px;
 }
-.maj a {
+.kv3 .maj a {
   margin-top: 42px;
 }
-.start {
+.kv3 .start {
   display: none;
 }
-.catalog h2 {
+.kv3 .catalog h2 {
   font-size: 28px;
   margin: 20px 0;
 }
-.catalog .filters {
+.kv3 .catalog .filters {
   gap: 8px;
 }
-.catalog .filters button,
-.switch button {
+.kv3 .catalog .filters button,
+.kv3 .switch button {
   border: 1px solid #d5d5c7;
   border-radius: 28px;
   padding: 0 20px;
   font-size: 14px;
 }
-.catalog .filters [aria-pressed="true"],
-.switch [aria-pressed="true"] {
+.kv3 .catalog .filters [aria-pressed="true"],
+.kv3 .switch [aria-pressed="true"] {
   color: white;
   background: var(--green);
 }
-.courseCard {
+.kv3 .courseCard {
   display: flex;
   align-items: center;
   background: #f8f5ed;
@@ -107,159 +107,159 @@
   margin-top: 10px;
   overflow-wrap: anywhere;
 }
-.courseCard img {
+.kv3 .courseCard img {
   width: 20%;
   height: 86px;
   object-fit: cover;
   object-position: 50% 27%;
   border-radius: 9px;
 }
-.script {
+.kv3 .script {
   display: none;
 }
-.courseCard:hover,
-.list > .courseCard:first-of-type,
-.list > h2 + .courseCard {
+.kv3 .courseCard:hover,
+.kv3 .list > .courseCard:first-of-type,
+.kv3 .list > h2 + .courseCard {
   background: var(--mint);
 }
-.courseCard b {
+.kv3 .courseCard b {
   display: block;
   font-size: 18px;
   margin: 3px 0;
 }
-.courseCard small:last-child {
+.kv3 .courseCard small:last-child {
   font-weight: 500;
   color: #52675f;
 }
-.courseCard svg,
-.spaceLink svg {
+.kv3 .courseCard svg,
+.kv3 .spaceLink svg {
   margin-left: auto;
 }
-.qaList {
+.kv3 .qaList {
   margin-top: 28px;
   border-top: 1px solid var(--line);
   padding-top: 22px;
 }
-.qaInfo,
-.spaceLink {
+.kv3 .qaInfo,
+.kv3 .spaceLink {
   justify-content: space-between;
   font-size: 14px;
   min-height: 48px;
 }
-.spaceLink {
+.kv3 .spaceLink {
   margin-top: 20px;
 }
-.sheet {
+.kv3 .sheet {
   max-width: 780px;
   margin: -58px auto 0;
 }
-.sheet .row,
-.sheet .btn,
-.sheet h3 {
+.kv3 .sheet .row,
+.kv3 .sheet .btn,
+.kv3 .sheet h3 {
   margin: 20px 0;
 }
-.badges {
+.kv3 .badges {
   text-align: center;
   font-size: 14px;
   font-weight: 800;
   border-bottom: 1px solid var(--line);
   padding-bottom: 20px;
 }
-.sheet h2 {
+.kv3 .sheet h2 {
   margin-bottom: 14px;
 }
-.fact {
+.kv3 .fact {
   font-size: 14px;
 }
-.switch {
+.kv3 .switch {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin: 12px 0;
 }
-.switch button {
+.kv3 .switch button {
   padding: 0 14px;
 }
-.localProfile {
+.kv3 .localProfile {
   display: block;
   margin: 16px 0;
   font-size: 14px;
 }
-.simple .inside > .btn {
+.kv3 .simple .inside > .btn {
   margin-top: 14px;
 }
 @media (min-width: 768px) {
-  .catalogGrid .list {
+  .kv3 .catalogGrid .list {
     padding: 24px;
   }
-  .catalog:has(.catalogGrid) .banner a {
+  .kv3 .catalog:has(.catalogGrid) .banner a {
     display: none;
   }
-  .catalog:has(.catalogGrid) .banner {
+  .kv3 .catalog:has(.catalogGrid) .banner {
     padding-top: 64px;
   }
 }
 @media (max-width: 1050px) {
-  .catalogGrid {
+  .kv3 .catalogGrid {
     grid-template-columns: 1.3fr 1fr;
     gap: 16px;
   }
-  .catalog .filters button {
+  .kv3 .catalog .filters button {
     padding: 0 15px;
   }
-  .courseCard {
+  .kv3 .courseCard {
     padding: 10px;
     gap: 12px;
   }
-  .courseCard b {
+  .kv3 .courseCard b {
     font-size: 16px;
   }
-  .courseCard img {
+  .kv3 .courseCard img {
     height: 68px;
   }
-  .maj > div {
+  .kv3 .maj > div {
     padding: 20px;
   }
-  .maj > img {
+  .kv3 .maj > img {
     height: 190px;
   }
 }
 @media (max-width: 767px) {
-  .catalogGrid {
+  .kv3 .catalogGrid {
     display: block;
     margin-top: -30px;
   }
-  .list {
+  .kv3 .list {
     background: transparent;
     padding: 0;
     overflow: visible;
   }
-  .catalog .banner {
+  .kv3 .catalog .banner {
     padding: 8px 0 65px;
     min-height: 194px;
   }
-  .catalog:has(.catalogGrid) .banner {
+  .kv3 .catalog:has(.catalogGrid) .banner {
     background:
       linear-gradient(#0a3026b0, #0a3026b0),
-      url(media/I18.webp) center/300px;
+      url(/v3/media/I18.webp) center/300px;
   }
-  .banner h1 {
+  .kv3 .banner h1 {
     font-size: 33px;
     max-width: 275px;
     line-height: 1.08;
   }
-  .banner a {
+  .kv3 .banner a {
     margin: 0 0 12px;
   }
-  .banner p {
+  .kv3 .banner p {
     font-size: 14px;
   }
-  .catalog:has(.catalogGrid) .banner .label,
-  .letters,
-  .courseCard img {
+  .kv3 .catalog:has(.catalogGrid) .banner .label,
+  .kv3 .letters,
+  .kv3 .courseCard img {
     display: none;
   }
-  .start {
+  .kv3 .start {
     display: flex;
     min-height: 56px;
     background: var(--paper);
@@ -268,23 +268,23 @@
     margin-bottom: 18px;
     font-size: 14px;
   }
-  .filters {
+  .kv3 .filters {
     flex-wrap: nowrap;
   }
-  .catalog h2 {
+  .kv3 .catalog h2 {
     font-size: 23px;
   }
-  .courseCard {
+  .kv3 .courseCard {
     background: var(--paper);
     padding: 11px;
     border: 1px solid var(--line);
     gap: 12px;
     border-radius: 16px;
   }
-  .list > h2 + .courseCard {
+  .kv3 .list > h2 + .courseCard {
     background: var(--paper);
   }
-  .script {
+  .kv3 .script {
     display: grid;
     place-items: center;
     min-width: 60px;
@@ -293,53 +293,53 @@
     border-radius: 10px;
     font-size: 25px;
   }
-  .list > h2 + .courseCard .script {
+  .kv3 .list > h2 + .courseCard .script {
     background: var(--green);
     color: var(--gold);
   }
-  .courseCard:nth-child(odd) .script {
+  .kv3 .courseCard:nth-child(odd) .script {
     background: #c9e2d7;
   }
-  .courseCard .label {
+  .kv3 .courseCard .label {
     font-size: 10px;
   }
-  .courseCard small:last-child {
+  .kv3 .courseCard small:last-child {
     font-size: 12px;
   }
-  .courseCard b {
+  .kv3 .courseCard b {
     font-size: 15px;
   }
-  .maj {
+  .kv3 .maj {
     margin-top: 26px;
   }
-  .sheet {
+  .kv3 .sheet {
     margin: -32px var(--gutter) 0;
     padding: 16px;
   }
-  .badges {
+  .kv3 .badges {
     font-size: 12px;
   }
-  .catalog .filters button {
+  .kv3 .catalog .filters button {
     font-size: 13px;
     padding: 0 13px;
   }
-  .spaceLink {
+  .kv3 .spaceLink {
     background: var(--paper);
     padding: 12px;
     border-radius: 14px;
   }
-  .sheet .row {
+  .kv3 .sheet .row {
     padding: 10px;
   }
 }
 @media (max-width: 355px) {
-  .catalog .filters {
+  .kv3 .catalog .filters {
     gap: 4px;
   }
-  .catalog .filters button {
+  .kv3 .catalog .filters button {
     padding: 0 10px;
   }
-  .script {
+  .kv3 .script {
     min-width: 48px;
     font-size: 21px;
   }

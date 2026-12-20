@@ -1,0 +1,46 @@
+import { Outlet, useLocation } from "@tanstack/react-router";
+import type { CSSProperties } from "react";
+import { useEffect } from "react";
+import tokens from "./domain/tokens.json";
+import "./theme.css";
+import "./catalogue.css";
+import { Nav } from "./ui/Elements";
+const theme = Object.fromEntries(
+  [
+    ...Object.entries(tokens.color),
+    ["target", tokens.target + "px"],
+    ["radius", tokens.radius + "px"],
+  ].map(([key, v]) => ["--" + key, v]),
+) as CSSProperties;
+export function Shell() {
+  const pathname = useLocation({ select: (l) => l.pathname });
+  const page = pathname.replace(/^\/v3\/?/, "").replace(/\/$/, "") || "accueil";
+  useEffect(() => {
+    document
+      .querySelector<HTMLElement>("#karanta-main")
+      ?.focus({ preventScroll: true });
+  }, [pathname]);
+  useEffect(() => {
+    if (
+      "serviceWorker" in navigator &&
+      window.isSecureContext &&
+      import.meta.env.PROD
+    ) {
+      navigator.serviceWorker
+        .register("/v3/sw.js", { scope: "/v3/" })
+        .catch(() => console.warn("Mode hors ligne indisponible"));
+    }
+  }, []);
+  return (
+    <div className="kv3" style={theme} lang="fr">
+      <Nav page={page} />
+      <main tabIndex={-1} id="karanta-main" key={page}>
+        <Outlet />
+      </main>
+      <footer>
+        Karanta V3 · Catalogue QA · Progression locale
+        {page === "seance" ? " · Voix de synthèse" : ""}
+      </footer>
+    </div>
+  );
+}
