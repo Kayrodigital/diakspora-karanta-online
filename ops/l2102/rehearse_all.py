@@ -48,4 +48,5 @@ for suite in ['l292','l242','l242_access','l25','l26','l27','l28','l282','l29','
  test=test.replace('qa23_books.rev','kv3_23_books.rev')
  test=test.replace('private.qa29_feedback','private.kv3_feedback').replace('private.qa282_invites','private.kv3_invites').replace('private.qa_','private.kv3_').replace('private.qa','private.kv3_')
  print('savepoint test_'+suite+';\n'+test+'\nrollback to test_'+suite+';')
+print((p/'permissions_check.sql').read_text())
 print("rollback; select 'PASS 11 suites L2.10.2, rollback' as result;")

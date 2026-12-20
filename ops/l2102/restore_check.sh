@@ -22,6 +22,7 @@ db=(docker exec -i "$container" psql -X -h /var/run/postgresql -U postgres -d po
  printf '\nSET LOCAL session_replication_role = replica;\n'
  cat data.sql
  printf '\nSET LOCAL session_replication_role = origin;\n'
+ printf 'SET LOCAL search_path = public, extensions, pg_catalog;\n'
  cat <<'SQL'
 do $$begin
  if not exists(select from public.organizations where id='390a6abd-8712-490c-8f8d-846165bf9f9f')
