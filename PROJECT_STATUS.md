@@ -1,3 +1,10 @@
+# Karanta V3 · L2.10.2 · Tranche 2 · 20 décembre 2026
+
+**11/11 services candidats testés en QA, 0/11 déployés en production. Aucune suppression.**
+- Portage des 8 RPC restantes, classes et droits du professeur, exercices, rappels, administration, protection des notes, Majliss et ressources. Affectation du professeur actif unique autorisée avec publication pour la classe active unique, répétée en QA sur classe fictive. Aucune nouvelle affectation réelle.
+- 11 suites SQL QA et affectation réussies en transaction annulée. Contrôles de séparation des environnements, cache PWA et notifications réussis. Base synthétique de 79 tables restaurée localement puis 11 RPC invoker et 23 tables privées avec RLS installées. Confirmation par lecture seule des 57 vidéos, 3 comptes, 1 note et 1 progression en production.
+- Sauvegarde réelle non réalisée, répétition Docker préparée, voir ops/l2102/README.md. Quatre avertissements de sécurité Supabase à examiner. Aucun quiz ou audio QA publié. Configuration front de production préparée et désactivée, liens de la landing par environnement. Restent restauration réelle, contrôle des droits et des associations pédagogiques, Auth/SMTP, recette sur appareil et bascule. Conserver QA, karanta-nouveau et Sabougnouma.
+
 # Karanta V3 · L2.10.2 · Consolidation — tranche 1 · 20 décembre 2026
 
 **GO pour les candidats testés en QA ; NO-GO production et suppression.** Branche feat/karanta-v3-l2102 issue de feat/karanta-v3-l2101. Aucun changement de production.

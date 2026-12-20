@@ -26,6 +26,16 @@ for (const host of [
   assert.equal(qaHostAllowed(host, "preview"), true, host);
   assert.equal(qaHostAllowed(host, "production"), false, host);
 }
-assert.match(fs.readFileSync(path.join(__dirname, "../src/features/v3/platform/client.ts"),"utf8"), /!qaPreviewAllowed\(\)/);
-assert.match(fs.readFileSync(path.join(__dirname, "../src/routes/v3.tsx"),"utf8"), /!qaPreviewAllowed\(\)/);
+assert.match(fs.readFileSync(path.join(__dirname, "../src/features/v3/platform/client.ts"),"utf8"), /!releaseAllowed\(\)/);
+assert.match(fs.readFileSync(path.join(__dirname, "../src/routes/v3.tsx"),"utf8"), /!releaseAllowed\(\)/);
 console.log("PASS QA host/deployment guard, legacy production host rejected");
+const {releaseMode,liveOrigin}=m.exports;
+const target="karanta.diakspora.com";
+const cfg={VITE_KARANTA_V3_RELEASE:"production",VITE_VERCEL_ENV:"production",VITE_SUPABASE_URL:liveOrigin,VITE_SUPABASE_PUBLISHABLE_KEY:"sb_publishable_test"};
+assert.equal(releaseMode(target,cfg),"production");
+for(const host of ["localhost","diakspora-karanta-online-abc-kayro-digital.vercel.app",target+".example.org"])
+ assert.equal(releaseMode(host,cfg),"blocked");
+for(const changes of [{VITE_SUPABASE_URL:"https://wtwrxxuqdvtfkkeimird.supabase.co"},{VITE_VERCEL_ENV:"preview"},{VITE_SUPABASE_PUBLISHABLE_KEY:""},{VITE_KARANTA_V3_RELEASE:undefined}])
+ assert.equal(releaseMode(target,{...cfg,...changes}),"blocked");
+assert.equal(releaseMode("localhost",{}),"qa");
+console.log("PASS activation explicite, isolation QA et production, destination incorrecte refusée");

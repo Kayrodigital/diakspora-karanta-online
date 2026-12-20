@@ -1,11 +1,11 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { Landing } from "@/features/v3/landing/Landing";
-import { qaPreviewAllowed } from "@/features/v3/platform/releaseGuard";
+import { releaseAllowed } from "@/features/v3/platform/releaseGuard";
 
 export const Route = createFileRoute("/presentation")({
   ssr: false,
   beforeLoad: () => {
-    if (!qaPreviewAllowed()) throw redirect({ to: "/" });
+    if (!releaseAllowed()) throw redirect({ to: "/" });
   },
   head: () => ({
     meta: [

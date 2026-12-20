@@ -17,7 +17,13 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { live } from "../platform/releaseGuard";
 import "./landing.css";
+const releaseLinks = (import.meta as ImportMeta & { env?: Record<string, string> }).env ?? {};
+function liveLink(id: string | undefined, route: "cours" | "lecture" = "cours") {
+  return id && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(id)
+    ? "/v3/" + route + "/" + id : "/v3/apprendre";
+}
 
 const asset = (name: string) => "/v3/media/" + name + ".webp";
 const join = "/v3/connexion?invitation=1";
@@ -51,7 +57,7 @@ const courses = [
     count: 5,
     description:
       "Comprendre la construction des phrases et les règles de la langue arabe.",
-    url: "/v3/cours/152dae1f-3f6b-41af-a2e7-6ff10e120e01",
+    url: live ? liveLink(releaseLinks.VITE_KARANTA_NAHOU_ID) : "/v3/cours/152dae1f-3f6b-41af-a2e7-6ff10e120e01",
   },
   {
     title: "Tajwid",
@@ -61,7 +67,7 @@ const courses = [
     count: 5,
     description:
       "Apprendre les règles de récitation du Coran, étape par étape.",
-    url: "/v3/cours/aff45b88-0d49-4573-a7c5-ce550d0efe2e",
+    url: live ? liveLink(releaseLinks.VITE_KARANTA_TAJWID_ID) : "/v3/cours/aff45b88-0d49-4573-a7c5-ce550d0efe2e",
   },
   {
     title: "Jurisprudence malikite",
@@ -70,7 +76,7 @@ const courses = [
     image: "I01",
     count: 57,
     description: "Découvrir les enseignements d’Al-Akhdari en langue diakanké.",
-    url: "/v3/cours/cbfcd804-4499-4def-9496-7485e3fae821",
+    url: live ? liveLink(releaseLinks.VITE_KARANTA_AKHDARI_ID) : "/v3/cours/cbfcd804-4499-4def-9496-7485e3fae821",
   },
 ];
 const paths = [
@@ -711,7 +717,7 @@ export function Landing() {
               </div>
               <a
                 className="kl-textlink"
-                href="/v3/lecture/29ef7720-b920-4e7e-a3ad-61bee1112768"
+                href={live ? liveLink(releaseLinks.VITE_KARANTA_FIRST_SESSION_ID, "lecture") : "/v3/lecture/29ef7720-b920-4e7e-a3ad-61bee1112768"}
               >
                 Essayer un vrai cours <ArrowRight size={18} />
               </a>

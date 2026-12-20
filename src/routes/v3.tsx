@@ -1,10 +1,10 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { Shell } from "@/features/v3/Shell";
-import { qaPreviewAllowed } from "@/features/v3/platform/releaseGuard";
+import { releaseAllowed } from "@/features/v3/platform/releaseGuard";
 export const Route = createFileRoute("/v3")({
   ssr: false,
   beforeLoad: () => {
-    if (!qaPreviewAllowed()) throw redirect({ to: "/" });
+    if (!releaseAllowed()) throw redirect({ to: "/" });
   },
   component: Shell,
   head: () => ({
