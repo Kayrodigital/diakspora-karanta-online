@@ -1,3 +1,7 @@
+import { Video } from "./Player";
+import { Questions } from "./Questions";
+import { Exercise } from "./Exercise";
+import { journal, study, type Study } from "./platform/study";
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
@@ -17,41 +21,6 @@ export const statusLabel = {
   completed: "Terminée",
   validated: "Validée par le professeur",
 };
-
-function Video({ id, title }: { id: string; title: string }) {
-  const [play, set] = useState(false);
-  return (
-    <div style={{ marginBlock: 20 }}>
-      {play ? (
-        <iframe
-          title={title}
-          style={{
-            width: "100%",
-            aspectRatio: "16 / 9",
-            border: 0,
-            borderRadius: 16,
-          }}
-          allowFullScreen
-          allow="autoplay; encrypted-media; picture-in-picture"
-          referrerPolicy="strict-origin-when-cross-origin"
-          src={"https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1"}
-        />
-      ) : (
-        <button className="btn gold full" onClick={() => set(true)}>
-          Lire la vidéo
-        </button>
-      )}
-      <a
-        className="row"
-        href={"https://www.youtube.com/watch?v=" + id}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        Ouvrir sur YouTube ↗
-      </a>
-    </div>
-  );
-}
 
 async function personal(a: Family, lessonId: string, sessionId: string) {
   const profile = profileFor(a);
@@ -118,14 +87,12 @@ function Tracker({
               .update(fields)
               .eq("id", note.id)
               .eq("updated_at", note.updated_at)
-          : authClient
-              .from("lesson_notes")
-              .insert({
-                ...fields,
-                organization_id: organizationId,
-                lesson_id: lessonId,
-                user_id: a.own.auth_user_id!,
-              });
+          : authClient.from("lesson_notes").insert({
+              ...fields,
+              organization_id: organizationId,
+              lesson_id: lessonId,
+              user_id: a.own.auth_user_id!,
+            });
         const r = await change.select("id,body,updated_at").single();
         if (r.error) throw r.error;
         set({ ...data, note: r.data });
@@ -157,6 +124,12 @@ function Tracker({
     <>
       <h2>Progression de {profile.preferred_name || profile.full_name}</h2>
       <p>{progress ? statusLabel[progress.status] : "Non commencée"}</p>
+      {progress?.status === "completed" && (
+        <p>
+          Vous avez terminé cette séance. Seul un professeur habilité peut la
+          valider.
+        </p>
+      )}
       {(!progress || progress.status === "in_progress") && (
         <button
           disabled={busy}
@@ -215,7 +188,9 @@ export function LearningSession({
   const list = sequence(book),
     i = list.findIndex((s) => s.id === session.id);
   const [a, set] = useState<Family | null>(),
-    [videos, show] = useState<string[]>(),
+    [videos, show] = useState<{ id: string; resource: string }[]>(),
+    [record, update] = useState<Study>(),
+    [sync, warn] = useState(false),
     [failed, fail] = useState(false);
   useEffect(() => {
     let live = true;
@@ -223,9 +198,21 @@ export function LearningSession({
       const access = await familyAccess();
       if (!live) return;
       set(access);
+      if (access) {
+        const profile = profileFor(access).id;
+        try {
+          const recent = await journal(profile);
+          if (!live) return;
+          update(recent.find((x) => x.session_id === session.id));
+          await study(profile, "open", session.id);
+        } catch {
+          if (live) warn(true);
+        }
+      }
+      if (!live) return;
       const { data, error } = await (access ? authClient : catalogClient)
         .from("lesson_resources")
-        .select("external_url")
+        .select("id,external_url")
         .eq("organization_id", organizationId)
         .eq("session_id", session.id)
         .eq("resource_type", "youtube")
@@ -240,7 +227,7 @@ export function LearningSession({
             const m = r.external_url?.match(
               /^https:\/\/(?:www\.youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{11})(?:[?&].*)?$/,
             );
-            return m ? [m[1]] : [];
+            return m ? [{ id: m[1], resource: r.id }] : [];
           }),
         );
     }
@@ -271,10 +258,30 @@ export function LearningSession({
       ) : !videos ? (
         <p>Chargement…</p>
       ) : videos.length ? (
-        videos.map((id) => <Video key={id} id={id} title={session.title} />)
+        videos.map(({ id, resource }) => (
+          <Video
+            key={resource}
+            id={id}
+            resource={resource}
+            profile={a ? profileFor(a).id : undefined}
+            start={record?.resource_id === resource ? record.seconds : 0}
+            session={session.id}
+            title={session.title}
+          />
+        ))
       ) : (
         <p>Aucune vidéo accessible.</p>
       )}
+      {sync && <p role="alert">Reprise indisponible. Vérifiez la connexion.</p>}
+      {a !== undefined && (
+        <Exercise
+          book={book.id}
+          n={i + 1}
+          profile={a ? profileFor(a).id : undefined}
+          id={session.id}
+        />
+      )}
+      {a && <Questions profile={profileFor(a).id} id={session.id} />}
       {a ? (
         <Tracker a={a} sessionId={session.id} lessonId={lesson.id} />
       ) : (

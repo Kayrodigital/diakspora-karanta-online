@@ -38,7 +38,7 @@ export function Shell() {
         <Outlet />
       </main>
       <footer>
-        Karanta V3 · Catalogue QA · Progression locale
+        Karanta V3 · Catalogue QA · Suivi connecté
         {page === "seance" ? " · Voix de synthèse" : ""}
       </footer>
     </div>

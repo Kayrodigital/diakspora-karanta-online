@@ -1,3 +1,4 @@
+import { journal, clock, type Study } from "./platform/study";
 import {
   loadProfileProgress,
   type SessionProgress,
@@ -47,6 +48,17 @@ export function Login() {
                 replace: true,
               });
               return;
+            }
+            if (!access.roles.includes("parent")) {
+              const recent = await journal(access.own.id).catch(() => []);
+              if (recent.length) {
+                await navigate({
+                  to: "/v3/lecture/$sessionId",
+                  params: { sessionId: recent[0].session_id },
+                  replace: true,
+                });
+                return;
+              }
             }
             await navigate({
               to: access.roles.includes("parent") ? "/v3/parent" : "/v3/eleve",
@@ -133,7 +145,7 @@ export function PrivateSpace({ role }: { role: "learner" | "parent" }) {
       img="I08"
     >
       <h2>{access.own.preferred_name || access.own.full_name}</h2>
-      <Dashboard a={access} />{" "}
+      <Dashboard a={access} />
       <Link to="/v3/apprendre" className="row">
         Explorer les cours publics
       </Link>
@@ -149,13 +161,21 @@ export function PrivateSpace({ role }: { role: "learner" | "parent" }) {
 function Dashboard({ a }: { a: Family }) {
   const [id, choose] = useState(() => profileFor(a).id);
   const [rows, set] = useState<SessionProgress[] | null>();
-  const { rows: subjects } = useQA(true);
-  const list = subjects?.flatMap((d) => d.books.flatMap(sequence)) || [];
+  const { rows: subjects, state } = useQA(true);
+  const [history, save] = useState<Study[]>([]);
+  const books =
+    subjects
+      ?.flatMap((d) => d.books)
+      .filter((b) => sequence(b).some((s) => s.lesson_resources.length)) || [];
+  const active = a.profiles.find((p) => p.id === id)!;
   useEffect(() => {
     let live = true;
-    loadProfileProgress(id, authClient)
-      .then((r) => {
-        if (live) set(r);
+    Promise.all([loadProfileProgress(id, authClient), journal(id)])
+      .then(([r, h]) => {
+        if (live) {
+          set(r);
+          save(h);
+        }
       })
       .catch(() => {
         if (live) set(null);
@@ -164,10 +184,19 @@ function Dashboard({ a }: { a: Family }) {
       live = false;
     };
   }, [id]);
+  const last = history[0];
+  books.sort(
+    (a, b) =>
+      Number(sequence(b).some((s) => s.id === last?.session_id)) -
+      Number(sequence(a).some((s) => s.id === last?.session_id)),
+  );
+  const session = books
+    .flatMap(sequence)
+    .find((s) => s.id === last?.session_id);
   return (
     <>
       {a.roles.includes("parent") && (
-        <>
+        <div className="familySwitch">
           <h2>Choisir un profil</h2>
           {a.profiles.map((p) => (
             <button
@@ -177,6 +206,7 @@ function Dashboard({ a }: { a: Family }) {
               onClick={() => {
                 if (id === p.id) return;
                 set(undefined);
+                save([]);
                 sessionStorage.setItem("qa-profile:" + a.own.id, p.id);
                 choose(p.id);
               }}
@@ -185,34 +215,126 @@ function Dashboard({ a }: { a: Family }) {
               {p.preferred_name || p.full_name}
             </button>
           ))}
-        </>
+        </div>
       )}
-      <h2>Mes séances</h2>
-      {rows === null ? (
-        <p>Suivi indisponible</p>
-      ) : !rows ? (
-        <p>Chargement…</p>
-      ) : !rows.length ? (
-        <p>Commencez une séance pour la retrouver ici.</p>
+      <h2>
+        {id === a.own.id
+          ? "Mon bilan"
+          : "Bilan de " + (active.preferred_name || active.full_name)}
+      </h2>
+      {rows === null || state === "error" ? (
+        <p role="alert">Suivi indisponible. Rechargez la page.</p>
+      ) : !rows || !subjects ? (
+        <p>Chargement du bilan…</p>
       ) : (
-        rows.map((r) => {
-          const s = list.find((x) => x.id === r.session_id);
-          return (
-            s && (
+        <>
+          {session && last && (
+            <section className="studyBox">
+              <small className="label">
+                Dernière séance ·{" "}
+                {new Date(last.viewed).toLocaleDateString("fr-FR")}
+              </small>
+              <h3>{session.title}</h3>
               <Link
-                key={r.id}
-                className="row"
+                className="btn gold full"
                 to="/v3/lecture/$sessionId"
-                params={{ sessionId: s.id }}
+                params={{ sessionId: session.id }}
               >
-                <div>
-                  {s.title}
-                  <small>{statusLabel[r.status]}</small>
-                </div>
+                Reprendre{last.seconds ? " à " + clock(last.seconds) : ""}
               </Link>
-            )
-          );
-        })
+            </section>
+          )}
+          {books.map((b) => {
+            const all = sequence(b),
+              ids = new Set(all.map((s) => s.id)),
+              progress = rows.filter((p) => ids.has(p.session_id)),
+              records = history.filter((h) => ids.has(h.session_id));
+            const valid = progress.filter(
+              (p) => p.status === "validated",
+            ).length;
+            const done =
+              progress.filter((p) => p.status === "completed").length + valid;
+            const tried = records.filter((r) => r.attempts > 0);
+            const next = all.find(
+              (s) =>
+                !progress.some(
+                  (p) => p.session_id === s.id && p.status !== "in_progress",
+                ),
+            );
+            const recent = all.filter(
+              (s) =>
+                records.some((r) => r.session_id === s.id) ||
+                progress.some((p) => p.session_id === s.id),
+            );
+            return (
+              <section className="studyBox" key={b.id}>
+                <small className="label">
+                  {Math.round((100 * done) / all.length)} % du livre terminé
+                </small>
+                <h3>{b.title}</h3>
+                <progress aria-label={b.title} value={done} max={all.length} />
+                <p>
+                  Séances terminées · {done} / {all.length}
+                  <br />
+                  Validations du professeur · {valid}
+                  <br />
+                  {progress.length - done} en cours
+                </p>
+                {tried.length > 0 && (
+                  <p>
+                    Exercices réussis au dernier essai ·{" "}
+                    {tried.filter((r) => r.correct).length} sur {tried.length}
+                  </p>
+                )}
+                {next && (
+                  <Link
+                    className="row"
+                    to="/v3/lecture/$sessionId"
+                    params={{ sessionId: next.id }}
+                  >
+                    {recent.length ? "Prochaine étape" : "Commencer"} ·{" "}
+                    {next.title}
+                  </Link>
+                )}
+                {recent.length > 0 && (
+                  <details>
+                    <summary>Détail des séances ({recent.length})</summary>
+                    {recent.map((s) => {
+                      const p = progress.find((x) => x.session_id === s.id),
+                        r = records.find((x) => x.session_id === s.id);
+                      return (
+                        <Link
+                          key={s.id}
+                          className="row"
+                          to="/v3/lecture/$sessionId"
+                          params={{ sessionId: s.id }}
+                        >
+                          <div>
+                            {s.title}
+                            <small>
+                              {p ? statusLabel[p.status] : "Consultée"}
+                              {r
+                                ? " · " +
+                                  new Date(r.viewed).toLocaleDateString("fr-FR")
+                                : ""}
+                              {r?.seconds ? " · " + clock(r.seconds) : ""}
+                            </small>
+                            {!!r?.attempts && (
+                              <small>
+                                {r.correct ? "Exercice réussi" : "À revoir"} ·{" "}
+                                {r.attempts} essai{r.attempts > 1 ? "s" : ""}
+                              </small>
+                            )}
+                          </div>
+                        </Link>
+                      );
+                    })}
+                  </details>
+                )}
+              </section>
+            );
+          })}
+        </>
       )}
     </>
   );
