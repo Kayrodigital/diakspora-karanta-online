@@ -3,7 +3,7 @@ do $$
 declare org uuid; admin_id uuid; t uuid; e uuid; a uuid; pa uuid; b uuid; c uuid; subj uuid; d uuid; n jsonb; x jsonb; y jsonb; r jsonb; q uuid; failed boolean; rev int; z uuid; kind text;
 begin
  select co.organization_id into strict org from private.qa24_groups g join public.cohorts co on co.id=g.id where g.pilot;
- select user_id into strict owner_id from public.organization_memberships where organization_id=org and role='admin' and status='active';
+ select user_id into strict admin_id from public.organization_memberships where organization_id=org and role='admin' and status='active';
  select actor into strict t from private.qa23_staff st where st.kind='teacher' and active;
  select actor into strict a from private.qa23_staff st where st.kind='assistant' and active;
  select lp.user_id,lp.guardian_user_id into strict e,pa from public.learner_profiles lp join public.learner_cohort_memberships lm on lm.learner_id=lp.id join private.qa24_groups g on g.id=lm.cohort_id where g.pilot and lm.status='active';
@@ -15,10 +15,10 @@ begin
  perform set_config('request.jwt.claims',jsonb_build_object('sub',z,'role','authenticated')::text,true);
  failed:=false;begin perform public.qa28_admin();exception when insufficient_privilege then failed:=true;end;if not failed then raise exception 'admin exposed';end if;
  end loop;
- perform set_config('request.jwt.claims',jsonb_build_object('sub',owner_id,'role','authenticated')::text,true);
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',admin_id,'role','authenticated')::text,true);
  r:=public.qa28_admin();
  if jsonb_array_length(r->'books')<3 then raise exception 'catalogue';end if;
- failed:=false;begin perform public.qa28_admin('role',jsonb_build_object('user',owner_id,'role','owner','status','suspended'));exception when insufficient_privilege then failed:=true;end;if not failed then raise exception 'self';end if;
+ failed:=false;begin perform public.qa28_admin('role',jsonb_build_object('user',admin_id,'role','owner','status','suspended'));exception when insufficient_privilege then failed:=true;end;if not failed then raise exception 'self';end if;
  failed:=false;begin perform public.qa28_admin('role',jsonb_build_object('user',e,'role','admin','status','active'));exception when insufficient_privilege then failed:=true;end;if not failed then raise exception 'escalation';end if;
  perform public.qa28_admin('role',jsonb_build_object('user',e,'role','learner','status','suspended'));
  perform public.qa28_admin('role',jsonb_build_object('user',e,'role','learner','status','active'));
@@ -29,7 +29,7 @@ begin
  subj:=(public.qa28_admin('subject','{"title":"Test discipline L28"}')->>'id')::uuid;
  perform public.qa28_admin('subject',jsonb_build_object('id',subj,'title','Discipline test'));
  d:=(public.qa28_admin('draft',jsonb_build_object('id',subj,'user',t,'title','Test livre L28'))->>'id')::uuid;
-n:=public.qa28_admin('nodes',jsonb_build_object('book',b));q:=(public.qa28_admin('propose',jsonb_build_object('book',b,'rev',rev,'kind','book','id',b,'title','Retour QA'))->>'id')::uuid;perform set_config('request.jwt.claims',jsonb_build_object('sub',t,'role','authenticated')::text,true);perform public.qa28_admin('reject',jsonb_build_object('id',q,'reason','Revoir le titre'));perform set_config('request.jwt.claims',jsonb_build_object('sub',owner_id,'role','authenticated')::text,true);q:=(public.qa28_admin('propose',jsonb_build_object('book',b,'rev',rev,'kind','book','id',b,'title','Retour QA'))->>'id')::uuid;perform public.qa28_admin('withdraw',jsonb_build_object('id',q));if public.qa28_admin('nodes',jsonb_build_object('book',b))<>n then raise exception 'Rejet ou retrait non neutre';end if;
+n:=public.qa28_admin('nodes',jsonb_build_object('book',b));q:=(public.qa28_admin('propose',jsonb_build_object('book',b,'rev',rev,'kind','book','id',b,'title','Retour QA'))->>'id')::uuid;perform set_config('request.jwt.claims',jsonb_build_object('sub',t,'role','authenticated')::text,true);perform public.qa28_admin('reject',jsonb_build_object('id',q,'reason','Revoir le titre'));perform set_config('request.jwt.claims',jsonb_build_object('sub',admin_id,'role','authenticated')::text,true);q:=(public.qa28_admin('propose',jsonb_build_object('book',b,'rev',rev,'kind','book','id',b,'title','Retour QA'))->>'id')::uuid;perform public.qa28_admin('withdraw',jsonb_build_object('id',q));if public.qa28_admin('nodes',jsonb_build_object('book',b))<>n then raise exception 'Rejet ou retrait non neutre';end if;
  foreach kind in array array['session','chapter','book','resource'] loop
  n:=public.qa28_admin('nodes',jsonb_build_object('book',b));
  select j into strict x from jsonb_array_elements(n) j where j->>'kind'=kind limit 1;
@@ -39,7 +39,7 @@ n:=public.qa28_admin('nodes',jsonb_build_object('book',b));q:=(public.qa28_admin
  perform set_config('request.jwt.claims',jsonb_build_object('sub',t,'role','authenticated')::text,true);
  if not exists(select from jsonb_array_elements(public.qa28_admin('queue')) j where j->>'id'=q::text) then raise exception 'teacher scope';end if;
  perform public.qa28_admin('approve',jsonb_build_object('id',q));
- perform set_config('request.jwt.claims',jsonb_build_object('sub',owner_id,'role','authenticated')::text,true);
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',admin_id,'role','authenticated')::text,true);
  n:=public.qa28_admin('nodes',jsonb_build_object('book',b));
  if not exists(select from jsonb_array_elements(n) j where j->>'kind'=kind and j->>'title'='Test '||kind and (y is null or j->>'pos'=y->>'pos')) then raise exception 'inconsistent %',kind;end if;
  rev:=rev+1;
@@ -48,16 +48,16 @@ n:=public.qa28_admin('nodes',jsonb_build_object('book',b));q:=(public.qa28_admin
  reset role;set local role anon;
  if exists(select from public.lesson_resources where id=z) then raise exception 'Premium public';end if;
  reset role;set local role authenticated;
- perform set_config('request.jwt.claims',jsonb_build_object('sub',owner_id,'role','authenticated')::text,true);
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',admin_id,'role','authenticated')::text,true);
  perform public.qa28_admin('grant',jsonb_build_object('user',e,'id',z,'days',7));
  perform set_config('request.jwt.claims',jsonb_build_object('sub',e,'role','authenticated')::text,true);
  if not exists(select from public.lesson_resources where id=z) then raise exception 'grant ineffective';end if;
- perform set_config('request.jwt.claims',jsonb_build_object('sub',owner_id,'role','authenticated')::text,true);
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',admin_id,'role','authenticated')::text,true);
  perform public.qa28_admin('revoke',jsonb_build_object('user',e,'id',z));
  if jsonb_array_length(public.qa28_admin()->'history')<15 then raise exception 'audit missing';end if;
  perform set_config('request.jwt.claims',jsonb_build_object('sub',e,'role','authenticated')::text,true);
  if exists(select from public.lesson_resources where id=z) then raise exception 'revoke ineffective';end if;
-perform set_config('request.jwt.claims',jsonb_build_object('sub',owner_id,'role','authenticated')::text,true);perform public.qa28_admin('grant',jsonb_build_object('user',e,'id',z,'days',1));
+perform set_config('request.jwt.claims',jsonb_build_object('sub',admin_id,'role','authenticated')::text,true);perform public.qa28_admin('grant',jsonb_build_object('user',e,'id',z,'days',1));
  perform public.qa28_admin('role',jsonb_build_object('user',e,'role','learner','status','suspended'));
  perform public.qa28_admin('role',jsonb_build_object('user',e,'role','learner','status','active'));
  perform set_config('request.jwt.claims',jsonb_build_object('sub',e,'role','authenticated')::text,true);if exists(select from public.lesson_resources where id=z) then raise exception 'Droit restauré après suspension';end if;
