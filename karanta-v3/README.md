@@ -1,0 +1,6 @@
+# Karanta V3 · L1
+Aperçu autonome dans public/v3/index.html. Ouvrir directement ou servir le dossier public via un serveur statique. Le chemin /v3/index.html est indépendant des routes TanStack. Ne pas rediriger la racine vers cet aperçu.
+Depuis la racine du dépôt, exécuter npm ci --prefix karanta-v3 puis node karanta-v3/build.mjs et node karanta-v3/verify.mjs sous Linux. Les tests utilisent Chromium et écrivent des captures dans le répertoire courant.
+Les autres parcours restent illustratifs. Exercices, signets, brouillons et progression utilisent exclusivement le navigateur, sous le préfixe karanta:demo:v3:. Ne saisir aucune information sensible. Aucune demande réseau vers Supabase ou un service de paiement.
+Le modèle de démonstration suit Discipline → Livre ou méthode → Chapitre → Leçon → Séance → Ressources. Les exercices permettent de terminer une séance, sans validation par un professeur. Brancher les services existants seulement après recette QA. Ne pas importer les progrès fictifs.
+Images Higgsfield du lot L0.2. Les deux exemples audio sont synthétisés avec eSpeak NG en arabe. Remplacer par des enregistrements validés avant publication pédagogique. Polices et bibliothèques sous leurs licences respectives dans public/v3/media/licenses.txt.
