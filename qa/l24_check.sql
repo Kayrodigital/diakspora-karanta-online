@@ -7,7 +7,7 @@ begin
  select lp.id,lp.user_id,lp.guardian_user_id into strict l,e,pa from public.learner_profiles lp join public.learner_cohort_memberships lm on lm.learner_id=lp.id where lm.cohort_id='2e887777-dd60-4d09-b116-47720856fe51' and lm.status='active';
  set local role authenticated;
  perform set_config('request.jwt.claims',jsonb_build_object('sub',t,'role','authenticated')::text,true);
- cl:=(public.qa_classes_v3('create','{"title":"Test QA L24"}')->>'id')::uuid;
+ cl:=(public.qa_classes_v3('create',jsonb_build_object('title','Test QA L24','course',public.qa_classes_v3()#>>'{courses,0,id}'))->>'id')::uuid;
  args:=jsonb_build_object('group',cl,'learner',l);
  select b->>'code' into strict inv from jsonb_array_elements(public.qa_classes_v3()->'groups') b where b->>'id'=cl::text;
  perform public.qa_classes_v3('admit',args);

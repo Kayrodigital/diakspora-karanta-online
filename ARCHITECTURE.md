@@ -9,3 +9,7 @@ React et TanStack Router. Le point d’entrée est src/routes/v3.tsx. Les routes
 - Classes.tsx et Voice.tsx gèrent planning, appel et échanges audio. Vérifier le lien course_cohorts avant validation pédagogique. Séparer devoir corrigé et séance validée.
 - Les espaces privés homework et course-media sont distincts. Limites QA de 25 et 500 Mo respectivement. Ne pas mettre les médias privés dans le cache public.
 - public/v3/sw.js fournit une page de secours et des ressources publiques. Le téléchargement de cours hors ligne reste à spécifier.
+
+## L2.4.2
+
+Le cours d’une classe est choisi parmi les cours publiés et déjà attribués à l’enseignant. Le service vérifie le rattachement et les droits en base. Les liens de réunion V3 sont stockés dans private.qa24_lessons.room_url et délivrés sur demande par qa_classes_v3('join'), dans le créneau autorisé. L’accès direct externe des mineurs et des âges inconnus reste fermé jusqu’à une intégration fournisseur permettant les contrôles requis.

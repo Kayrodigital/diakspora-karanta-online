@@ -1,42 +1,24 @@
-# Karanta V3 · L2.4.1 · 20 décembre 2026
+# Karanta V3 · L2.4.2 · 20 décembre 2026
 
-**Décision proposée** — poursuivre la QA, différer le pilote ouvert. Audit ciblé sans changement applicatif ni modification de production.
+**Décision** — lot de corrections en QA. Aucune modification de la production. [Audit L2.4.1](https://github.com/Kayrodigital/diakspora-karanta-online/blob/feat/karanta-v3-l241/PROJECT_STATUS.md) · [Inventaire Figma](qa/L241_ECRANS.md) · [Feuille de route](ROADMAP.md).
 
-[Prévisualisation L2.4](https://diakspora-karanta-online-krgkmdq0a-kayro-digital.vercel.app/v3/) protégée par Vercel · [Inventaire Figma](qa/L241_ECRANS.md) · [Suite proposée](ROADMAP.md)
+## Corrections
 
-## Version vérifiée
+- Création d’une classe avec choix obligatoire du cours publié et attribué au professeur. Rattachement atomique via course_cohorts. Association complémentaire depuis le tableau de classe. L’atelier audio fictif QA est associé au Tajwid pour sa recette de récitation.
+- File de validations, questions et réponses étendues aux classes V3 actives et aux cours effectivement attribués. Les autorisations d’édition restent inchangées.
+- Liens des directs V3 conservés dans le schéma privé. Le planning familial ne reçoit que leur disponibilité. Demande de rejoindre contrôlée par le serveur (membre actif, classe active, séance en cours ou dans les 15 minutes précédentes). Écriture directe d’un lien dans live_sessions rejetée pour ces classes. Le professeur peut consulter le lien pour gérer sa propre salle.
+- Direct externe fermé aux mineurs et aux âges inconnus. La date de naissance lue provient de learner_profiles, modifiable uniquement par l’administration habilitée. Aucune intégration fournisseur ne permet encore de garantir la caméra désactivée et d’empêcher le partage d’un lien déjà délivré.
 
-main 0e210052 → L1 f4bfe9a7 → L2 061ddd90 → L2.0 4b4a0452 → L2.1 6262c01d → L2.2 ba743a0a → L2.3 da230d95 → L2.4 f8cfa7d8. Chaque étape ajoute un commit sans retard. Aucun regroupement de branches nécessaire.
+## Recette ciblée
 
-- 90 fichiers en écart avec main, aucune suppression. Les 38 imports de routes historiques sont conservés parmi 58. Rejouer les parcours historiques de progression et d’identité avant livraison, car des services communs ont évolué.
-- Vercel READY. Réponses HTTP 200 via accès autorisé sur accueil, connexion, apprendre, classe et équipe. Ce contrôle ne teste pas les interactions dans le navigateur.
-- Les 148 nœuds Figma existent, dont 119 mobiles, 15 tablettes et 14 bureau. Correspondance estimée par famille de fonctions, avec 37 actions principales présentes, 38 partielles, 23 démonstrations, 35 sans équivalent identifié et 15 à vérifier. Les variantes se répètent. Aucun pourcentage global déduit.
-- Comparaison visuelle ciblée de Ma classe et Espace professeur avec les captures locales. En QA le planning structure la vue. Rapprocher la hiérarchie des maquettes en priorisant le prochain cours, le devoir et la file de corrections. Illustrations et conformité complète à contrôler sur Vercel.
+Les migrations QA sont dans qa/l242_classes.sql et qa/l242_learning.sql. Les scripts qa/l242_check.sql, qa/l242_access_check.sql et qa/l24_check.sql vérifient les opérations en transaction annulée.
+- PASS — choix de cours, rattachement, progression completed → validated dans une nouvelle classe, refus hors classe, reprise vidéo, question et retour au parent.
+- PASS — isolation de deux foyers synthétiques, refus assistant, refus de rejoindre avant ou après le créneau et après annulation, âge inconnu/mineur, lien non exposé dans la table ou le planning familial.
+- PASS — accès gratuit, Premium sans droit/avec droit/révoqué, publication refusée à l’assistant. Ce test n’active aucun abonnement réel.
+- PASS — non-régression L2.4 (inscription, présence, absence, replay) et TypeScript ciblé. Test navigateur local d’un dépôt audio avec interruption réseau simulée et confirmation rejouée sans second transfert réussi.
 
-## Accès vérifiés en QA
+## Limites et suite
 
-Authentification de quatre comptes de test et contrôle anonyme. Appels de consultation aux deux services, sans création de données pédagogiques.
+Aucune donnée de test transactionnelle conservée. Le contrôle n’équivaut pas à une recette de tous les anciens écrans ni à un test réel des fournisseurs Meet/Zoom/Teams. Les comptes QA existants n’ont pas d’âge renseigné, le direct externe est donc fermé côté famille. Prévoir une intégration fournisseur vérifiable, les tests en conditions réelles sur téléphone et l’accès Premium complet au lecteur avant pilote. La prévisualisation de branche doit être contrôlée séparément.
 
-| Profil | Classes | Équipe |
-|---|---|---|
-| Visiteur | 401 | 401 |
-| Professeur | 200, enseignant | 200, professeur |
-| Assistant | 400, refus | 200, assistant |
-| Élève | 200, un membre par classe | 400, refus |
-| Parent | 200, même profil enfant | 400, refus |
-
-Les trois fonctions étude, classes et équipe ne sont pas exécutables par le rôle anonyme. Le jeu QA ne prouve pas l’isolation entre deux familles. Le refus 400 mérite un contrôle du motif et du message utilisateur. Aucun test de bout en bout des cinq profils sur Vercel dans ce lot.
-
-## Données et limites
-
-- En lecture anonyme QA, Al-Akhdari présente 57 numéros distincts de 1 à 57 et 57 liens. Nahou et Tajwid ont chacun une séance avec un lien, diffusion gratuite autorisée en QA seulement. Lecture vidéo intégrale non vérifiée.
-- Un livre fictif et sa séance sans lien sont visibles en lecture anonyme QA. Isoler ces données de la recette éditoriale. Aucun quiz en base ni droit Premium actif pour tester une autorisation positive.
-- Deux classes, dont un atelier audio de test avec devoir et correction synthétiques. Les essais de micro simulé du lot précédent ne remplacent pas un test sur téléphone réel.
-
-## Priorités avant pilote
-
-1. **Rattacher la classe au cours.** Trois associations pour la classe pilote et zéro pour l’atelier. La règle can_validate_profile_session dépend de course_cohorts pour un enseignant sans droit global. Tester un élève uniquement inscrit dans la nouvelle classe et un enseignant affecté, puis vérifier le refus hors classe.
-2. **Contrôler le direct côté serveur.** Le lien peut être renvoyé avant la fenêtre de 15 minutes affichée par l’interface. Vérifier la restriction réelle du fournisseur, la caméra désactivée pour les mineurs et les refus hors créneau.
-3. **Rejouer les parcours sur la prévisualisation.** Deux familles distinctes, assistant sans publication, professeur autorisé, accès gratuit et Premium, perte réseau pendant le dépôt, nouvel essai et validation. Vérifier les routes historiques et la reprise de séance.
-
-Un modèle plus puissant est justifié pour la revue croisée des règles d’accès et des droits des mineurs.
+Prochain lot proposé : L2.5 Majliss, écoute continue et PWA. Conserver la séparation QA/production.

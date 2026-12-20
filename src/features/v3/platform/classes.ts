@@ -18,6 +18,8 @@ export type Meeting = {
   start: string;
   end: string;
   link: string | null;
+  hasLink: boolean;
+  directAllowed: boolean;
   replay: string | null;
   status: string;
   task: string | null;
@@ -29,12 +31,14 @@ export type Group = {
   pilot: boolean;
   active: boolean;
   code: string | null;
+  courses: Learner[];
   members: Learner[];
   requests: Learner[];
   lessons: Meeting[];
 };
 export type Board = {
   teacher: boolean;
+  courses: Learner[];
   me: string | null;
   groups: Group[];
   pool: Learner[];

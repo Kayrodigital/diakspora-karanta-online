@@ -106,8 +106,8 @@ function Schedule({ act, s }: { act: Act; s?: Meeting }) {
           />
         </label>
         <small>
-          Créez la salle chez votre fournisseur. Pour les mineurs, désactivez la
-          caméra des élèves dans les réglages de la salle.
+          Créez une salle privée avec contrôle d’admission. Le direct externe
+          est fermé pour les mineurs et les âges non vérifiés.
         </small>
         {!s && (
           <label>
@@ -347,24 +347,21 @@ function Session({
         <>
           {upcoming && end > now && (
             <>
-              {open && s.link ? (
+              {!s.directAllowed && s.hasLink ? (
+                <p>
+                  Pour les mineurs ou en l’absence d’âge vérifié, le direct
+                  externe reste fermé. Contactez votre professeur.
+                </p>
+              ) : open && s.hasLink ? (
                 <>
-                  <p>
-                    Entrez avec le micro coupé. Les élèves mineurs gardent la
-                    caméra désactivée.
-                  </p>
-                  <a
-                    className="btn gold full"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    href={s.link}
-                  >
+                  <p>Entrez avec le micro coupé.</p>
+                  <button className="btn gold full" onClick={() => run("join")}>
                     Rejoindre la classe
-                  </a>
+                  </button>
                 </>
               ) : (
                 <p>
-                  {s.link
+                  {s.hasLink
                     ? "Accès à la salle 15 minutes avant le cours."
                     : "Lien de salle à venir."}
                 </p>
@@ -587,11 +584,23 @@ export function Classes() {
     let saved = false;
     try {
       if (op !== "list") {
-        const result = await classCall<{ id?: string }>(op, {
+        const result = await classCall<{ id?: string; link?: string }>(op, {
           group: id,
           profile,
           ...p,
         });
+        if (op === "join") {
+          if (
+            !result.link ||
+            !/^https:\/\/(meet\.google\.com|(?:[a-z0-9-]+\.)?zoom\.us|teams\.microsoft\.com)\//.test(
+              result.link,
+            )
+          ) {
+            throw Error("Salle indisponible");
+          }
+          window.location.assign(result.link);
+          return true;
+        }
         saved = true;
         if (op === "create" && result.id) {
           select(result.id);
@@ -619,7 +628,7 @@ export function Classes() {
           ? "Enregistrement confirmé. Actualisez le planning."
           : op === "request"
             ? "Vérifiez le code et vos inscriptions."
-            : /^(Ce professeur|Cette classe|Clôturez|Créneau|Lien |Audio |Correction |Action |Inscription |Classe |Élève |Report )/.test(
+            : /^(Ce professeur|Cette classe|Clôturez|Créneau|Lien |Audio |Correction |Action |Inscription |Classe |Élève |Report |Cours |Salle |Accès direct )/.test(
                   message,
                 )
               ? message
@@ -737,7 +746,31 @@ export function Classes() {
                               required
                             />
                           </label>
-                          <button className="btn full">Créer la classe</button>
+                          <label>
+                            Cours enseigné
+                            <select name="course" required defaultValue="">
+                              <option value="" disabled>
+                                Choisir le cours
+                              </option>
+                              {board.courses.map((course) => (
+                                <option key={course.id} value={course.id}>
+                                  {course.name}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                          {!board.courses.length && (
+                            <p>
+                              Demandez au responsable pédagogique de vous
+                              attribuer un cours.
+                            </p>
+                          )}
+                          <button
+                            className="btn full"
+                            disabled={!board.courses.length}
+                          >
+                            Créer la classe
+                          </button>
                         </form>
                       </details>
                     ) : (
@@ -797,6 +830,50 @@ export function Classes() {
                   </>
                 ) : (
                   <>
+                    <section className="desk">
+                      <small className="label">Cours associés</small>
+                      <p>
+                        {g.courses.map((course) => course.name).join(" · ") ||
+                          "Aucun cours associé"}
+                      </p>
+                      {board.teacher &&
+                        g.active &&
+                        board.courses.some(
+                          (course) =>
+                            !g.courses.some((c) => c.id === course.id),
+                        ) && (
+                          <form
+                            onSubmit={async (e) => {
+                              e.preventDefault();
+                              const f = e.currentTarget;
+                              if (await act("attach_course", fields(f)))
+                                f.reset();
+                            }}
+                          >
+                            <label>
+                              Associer un cours
+                              <select name="course" required defaultValue="">
+                                <option value="" disabled>
+                                  Choisir le cours
+                                </option>
+                                {board.courses
+                                  .filter(
+                                    (course) =>
+                                      !g.courses.some(
+                                        (c) => c.id === course.id,
+                                      ),
+                                  )
+                                  .map((course) => (
+                                    <option key={course.id} value={course.id}>
+                                      {course.name}
+                                    </option>
+                                  ))}
+                              </select>
+                            </label>
+                            <button className="btn soft">Associer</button>
+                          </form>
+                        )}
+                    </section>
                     <div className="teamTabs">
                       {(board.teacher
                         ? ["Planning", "Élèves", "Suivi"]

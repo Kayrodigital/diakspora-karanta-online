@@ -1,6 +1,6 @@
 # Feuille de route proposée
 
-**Avant L2.5**, traiter les écarts prioritaires du [bilan](PROJECT_STATUS.md) et rejouer les parcours sur la même prévisualisation.
+**L2.4.2** — corrections ciblées en QA, voir le [bilan](PROJECT_STATUS.md). Poursuivre avec L2.5 après validation de la prévisualisation. Les limites fournisseur et la recette complète restent à lever avant pilote.
 
 | Lot | Résultat attendu |
 |---|---|
