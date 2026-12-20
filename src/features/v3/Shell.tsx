@@ -5,6 +5,7 @@ import tokens from "./domain/tokens.json";
 import "./theme.css";
 import "./catalogue.css";
 import { Nav } from "./ui/Elements";
+import { MajlissProvider, MajlissMini } from "./MajlissPlayer";
 const theme = Object.fromEntries(
   [
     ...Object.entries(tokens.color),
@@ -14,6 +15,8 @@ const theme = Object.fromEntries(
 ) as CSSProperties;
 export function Shell() {
   const pathname = useLocation({ select: (l) => l.pathname });
+  const search = useLocation({ select: (l) => l.searchStr });
+  const detailId = new URLSearchParams(search).get("recording");
   const page = pathname.replace(/^\/v3\/?/, "").replace(/\/$/, "") || "accueil";
   useEffect(() => {
     document
@@ -32,15 +35,18 @@ export function Shell() {
     }
   }, []);
   return (
-    <div className="kv3" style={theme} lang="fr">
-      <Nav page={page} />
-      <main tabIndex={-1} id="karanta-main" key={page}>
-        <Outlet />
-      </main>
-      <footer>
-        Karanta V3 · Catalogue QA · Suivi connecté
-        {page === "seance" ? " · Voix de synthèse" : ""}
-      </footer>
-    </div>
+    <MajlissProvider>
+      <div className="kv3" style={theme} lang="fr">
+        <Nav page={page} />
+        <main tabIndex={-1} id="karanta-main" key={page}>
+          <Outlet />
+        </main>
+        <MajlissMini detailId={page === "majliss" ? detailId : null} />
+        <footer>
+          Karanta V3 · Catalogue QA · Suivi connecté
+          {page === "seance" ? " · Voix de synthèse" : ""}
+        </footer>
+      </div>
+    </MajlissProvider>
   );
 }

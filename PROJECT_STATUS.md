@@ -1,24 +1,26 @@
-# Karanta V3 · L2.4.2 · 20 décembre 2026
+# Karanta V3 · L2.5 Majliss · 20 décembre 2026
 
-**Décision** — lot de corrections en QA. Aucune modification de la production. [Audit L2.4.1](https://github.com/Kayrodigital/diakspora-karanta-online/blob/feat/karanta-v3-l241/PROJECT_STATUS.md) · [Inventaire Figma](qa/L241_ECRANS.md) · [Feuille de route](ROADMAP.md).
+**Décision** — lot de transmission orale en QA. Aucune modification de la production. [L2.4.2](https://github.com/Kayrodigital/diakspora-karanta-online/blob/feat/karanta-v3-l242/PROJECT_STATUS.md) · [Inventaire Figma initial](qa/L241_ECRANS.md) · [Feuille de route](ROADMAP.md).
 
-## Corrections
+## Fonctionnalités
 
-- Création d’une classe avec choix obligatoire du cours publié et attribué au professeur. Rattachement atomique via course_cohorts. Association complémentaire depuis le tableau de classe. L’atelier audio fictif QA est associé au Tajwid pour sa recette de récitation.
-- File de validations, questions et réponses étendues aux classes V3 actives et aux cours effectivement attribués. Les autorisations d’édition restent inchangées.
-- Liens des directs V3 conservés dans le schéma privé. Le planning familial ne reçoit que leur disponibilité. Demande de rejoindre contrôlée par le serveur (membre actif, classe active, séance en cours ou dans les 15 minutes précédentes). Écriture directe d’un lien dans live_sessions rejetée pour ces classes. Le professeur peut consulter le lien pour gérer sa propre salle.
-- Direct externe fermé aux mineurs et aux âges inconnus. La date de naissance lue provient de learner_profiles, modifiable uniquement par l’administration habilitée. Aucune intégration fournisseur ne permet encore de garantir la caméra désactivée et d’empêcher le partage d’un lien déjà délivré.
+- Catalogue connecté aux tables Majliss existantes (village → professeur → enregistrement). Direction graphique Figma, illustration Higgsfield I05, navigation par liens partageables, états préparation/retrait/connexion.
+- Touba (Guinée) et Oustaz Banfa Djondoya publiés en QA avec autorisation explicite. Quatre enregistrements gratuits et approuvés déjà présents. Les fichiers d’origine OGG/Opus sont conservés sans réencodage. Une collection fictive séparée contient deux signaux synthétiques de 8 et 9 secondes pour la recette.
+- Élément audio unique dans Shell V3. Mini-lecteur persistant entre routes, pause, recherche de position, piste suivante/précédente et lecture continue dans la même collection. Media Session API sur navigateurs compatibles.
+- Reprise, historique et favoris par profil. Réutilisation de profile_media_progress et nouvelle table profile_media_favorites avec RLS. Le visiteur conserve uniquement ses identifiants de pistes, positions et favoris locaux, qu’il peut effacer. Les données connectées restent en base et en mémoire.
+- Faible connexion : métadonnées uniquement au catalogue, demande du média à l’action d’écoute, point sauvegardé toutes les 15 secondes, à la pause et au changement de piste, reprise de synchronisation si le réseau revient. URL signée de 15 minutes. Aucune mise en cache des audios, API, profils ou URL signées. PWA : page de secours et illustration publique statique uniquement.
+- Publication gratuite, dates, validation, village et professeur publiés et association contrôlés côté serveur pour catalogue et storage. Les droits de dépôt/gestion historiques restent réservés aux rôles habilités.
 
 ## Recette ciblée
 
-Les migrations QA sont dans qa/l242_classes.sql et qa/l242_learning.sql. Les scripts qa/l242_check.sql, qa/l242_access_check.sql et qa/l24_check.sql vérifient les opérations en transaction annulée.
-- PASS — choix de cours, rattachement, progression completed → validated dans une nouvelle classe, refus hors classe, reprise vidéo, question et retour au parent.
-- PASS — isolation de deux foyers synthétiques, refus assistant, refus de rejoindre avant ou après le créneau et après annulation, âge inconnu/mineur, lien non exposé dans la table ou le planning familial.
-- PASS — accès gratuit, Premium sans droit/avec droit/révoqué, publication refusée à l’assistant. Ce test n’active aucun abonnement réel.
-- PASS — non-régression L2.4 (inscription, présence, absence, replay) et TypeScript ciblé. Test navigateur local d’un dépôt audio avec interruption réseau simulée et confirmation rejouée sans second transfert réussi.
+- PASS — présence et taille de quatre objets réels, téléchargement signé autorisé en QA, décodage Opus avec ffprobe.
+- PASS — qa/l25_check.sql (transaction annulée) : gratuit, brouillon, Premium, retrait, favoris par profil, reprise partagée parent/élève et refus autre profil.
+- PASS — navigateur Chromium local branché sur la QA : lecture effective d’un Opus de Touba, maintien du lecteur entre les routes, reprise après rechargement, enchaînement automatique, favoris, largeurs 320/390/768/1440 sans débordement horizontal.
+- PASS — TypeScript ciblé et qa/l25_cache_check.cjs (cache limité aux ressources statiques).
+- Migrations et publication QA : qa/l25_majliss.sql et qa/l25_touba.sql. Aucun téléchargement audio durable.
 
-## Limites et suite
+## Limites / prochaine étape
 
-Aucune donnée de test transactionnelle conservée. Le contrôle n’équivaut pas à une recette de tous les anciens écrans ni à un test réel des fournisseurs Meet/Zoom/Teams. Les comptes QA existants n’ont pas d’âge renseigné, le direct externe est donc fermé côté famille. Prévoir une intégration fournisseur vérifiable, les tests en conditions réelles sur téléphone et l’accès Premium complet au lecteur avant pilote. La prévisualisation de branche doit être contrôlée séparément.
+Les titres WhatsApp d’origine et la mention de normalisation sont conservés. Une vérification appareil réel iOS/Android est nécessaire pour Opus, lecture écran verrouillé et Media Session. Les interruptions brutales, la concurrence multi-appareils et l’intégration graphique complète ne sont pas certifiées. Le lecteur ne prend en charge que les audios gratuits vérifiés de storage ou les deux sons QA ; aucune diffusion Premium et aucun téléchargement hors connexion réel. Les URL déjà signées expirent dans les 15 minutes ; un retrait empêche toute nouvelle signature. Une revue renforcée sera nécessaire avant tout cache durable de fichiers autorisés et intégration du futur catalogue Premium.
 
-Prochain lot proposé : L2.5 Majliss, écoute continue et PWA. Conserver la séparation QA/production.
+Prochain lot proposé : L2.6 Exercices, autocorrection et mémorisation. Conserver les liens avec le parcours canonique.

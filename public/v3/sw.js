@@ -1,10 +1,11 @@
-const CACHE = "karanta-v3-public-1";
+const CACHE = "karanta-v3-public-2";
 const fallback = "/v3/offline.html";
 const files = [
   fallback,
   "/v3/icon-192.png",
   "/v3/icon-512.png",
   "/v3/media/logo.webp",
+  "/v3/media/I05.webp", // Illustration publique seulement. Les pistes et URL signées ne sont jamais mises en cache.
 ];
 self.addEventListener("install", (event) =>
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(files))),

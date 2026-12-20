@@ -13,3 +13,7 @@ React et TanStack Router. Le point d’entrée est src/routes/v3.tsx. Les routes
 ## L2.4.2
 
 Le cours d’une classe est choisi parmi les cours publiés et déjà attribués à l’enseignant. Le service vérifie le rattachement et les droits en base. Les liens de réunion V3 sont stockés dans private.qa24_lessons.room_url et délivrés sur demande par qa_classes_v3('join'), dans le créneau autorisé. L’accès direct externe des mineurs et des âges inconnus reste fermé jusqu’à une intégration fournisseur permettant les contrôles requis.
+
+## L2.5 Majliss
+
+Les tables Majliss historiques portent le catalogue et profile_media_progress garde la clé profil + enregistrement. profile_media_favorites suit le même périmètre RLS. Le dernier acteur de la progression est le compte autorisé qui vient de l’écrire (élève ou parent). Les données publiques utilisent catalogClient et les données de profil authClient, tous deux QA. Le lecteur est monté une seule fois dans Shell V3. Les objets storage sont signés à la demande après validation du catalogue, pour 900 secondes. Aucun média privé ou signé dans le service worker. Les deux fichiers MP3 de recette sont de simples signaux synthétiques distincts de Touba.

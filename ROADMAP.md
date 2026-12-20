@@ -1,10 +1,10 @@
 # Feuille de route proposée
 
-**L2.4.2** — corrections ciblées en QA, voir le [bilan](PROJECT_STATUS.md). Poursuivre avec L2.5 après validation de la prévisualisation. Les limites fournisseur et la recette complète restent à lever avant pilote.
+**L2.5** — Majliss en QA, voir le [bilan](PROJECT_STATUS.md). Suite proposée L2.6. Les limites fournisseur et la recette complète restent à lever avant pilote.
 
 | Lot | Résultat attendu |
 |---|---|
-| L2.5 | Majliss, écoute continue et PWA en connexion faible |
+| L2.5 | Majliss et écoute continue intégrés en QA. PWA préparée, téléchargement durable et mobile réel à vérifier. |
 | L2.6 | Exercices reliés aux séances, autocorrection et mémorisation |
 | L2.7 | Notifications et rappels programmés |
 | L2.8 | Administration, rôles et gestion des contenus |

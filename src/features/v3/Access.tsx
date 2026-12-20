@@ -219,6 +219,7 @@ function Dashboard({ a }: { a: Family }) {
                 set(undefined);
                 save([]);
                 sessionStorage.setItem("qa-profile:" + a.own.id, p.id);
+                window.dispatchEvent(new Event("karanta-qa-profile"));
                 choose(p.id);
               }}
             >
