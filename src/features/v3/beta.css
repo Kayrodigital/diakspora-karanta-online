@@ -1,0 +1,64 @@
+.kv3 .betaOverview {
+  padding: 18px;
+  margin: 16px 0;
+  border-radius: 18px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.kv3 .betaOverview h3 {
+  margin: 16px 0 6px;
+  font-size: 21px;
+}
+.kv3 .betaOverview .btn {
+  margin-top: 16px;
+}
+.kv3 .betaOverview[lang="ar"],
+.kv3 .betaOverview[lang="ar"] :is(h3, p, a) {
+  font:
+    22px/1.65 K3Amiri,
+    serif;
+}
+.kv3 .betaSwitch {
+  width: 100%;
+  border-radius: 14px;
+  padding: 12px;
+  background: var(--mint);
+  color: var(--green);
+  font-weight: 700;
+}
+.kv3 .betaModes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0;
+}
+.kv3 .betaModes button {
+  font: inherit;
+  font-size: 14px;
+  color: var(--green);
+  background: var(--mint);
+  border-radius: 12px;
+  padding: 10px;
+  min-height: 44px;
+}
+.kv3 .betaModes button[aria-pressed="true"] {
+  color: white;
+  background: var(--green);
+}
+.kv3 .signin label {
+  display: block;
+  margin: 10px 0;
+}
+.kv3 .signin .betaAdult input {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  vertical-align: middle;
+}
+.kv3 .signin [role="status"] {
+  background: var(--mint);
+  padding: 12px;
+  border-radius: 12px;
+  margin: 12px 0;
+}

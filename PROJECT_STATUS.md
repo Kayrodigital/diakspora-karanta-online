@@ -1,3 +1,22 @@
+# Karanta V3 · L2.8.2 · Bêta gratuite · 20 décembre 2026
+
+Branche dédiée feat/karanta-v3-l282. QA uniquement. Priorité au pilote gratuit, avec les vidéos YouTube existantes conservées. Stripe, hébergement vidéo Premium et parcours de vente reportés. Architecture pédagogique inchangée.
+
+- Adresse administrateur confirmée dans la QA, rôle administrateur actif. Connexion unique par rôle, confirmation d’adresse, renvoi du message et récupération du mot de passe proposés. Comptes fictifs retirés du choix public, données de recette conservées.
+- Invitations administratives pour élèves majeurs, valables 7 jours, activation après confirmation de l’adresse, révocation et journal. Message à copier manuellement. Aucun message envoyé automatiquement. Mineurs via profils familiaux existants.
+- Replays des classes stockés côté privé, accessibles aux professeurs affectés et majeurs des classes actives, refus aux mineurs et aux âges inconnus. Le lien externe demeure partageable après accès.
+- Résumé professeur et parent (planning, devoirs, retours), résumé professeur en français ou arabe RTL. Éditeur enseignant intégral bilingue et assistant IA hors de ce lot.
+
+## Tests
+
+- PASS migration et qa/l282_check.sql sur QA (transaction annulée) : invitations, accès refusés, confirmation exigée, activation unique, replay et contrôle d’âge.
+- PASS TypeScript ciblé des écrans modifiés et Chromium local avec API simulée : inscription, demande de récupération, invitation, révocation, RTL, 320/390/768/1440 px. Ressources graphiques non servies dans la fixture. PASS contrôles cache PWA et push précédents. Recette SQL transversale relancée mais interrompue.
+- À vérifier avant diffusion : connexion réelle du propriétaire depuis Vercel, réception des e-mails et retour sur la bonne URL QA, activation d’un testeur invité, recette sur appareils physiques. Pas de modification de la configuration de production ni d'envoi d'e-mail de test.
+
+## Suite
+
+Recette bêta sur prévisualisation indépendante, avec un premier élève majeur invité et le compte administrateur. Stabilisation et ouverture progressive avant la monétisation.
+
 # Karanta V3 · L2.8.1 · 20 décembre 2026
 
 [Audit transversal et critères de sortie](qa/L281_AUDIT.md). Vente réelle déconseillée. Droits administrateur vérifiés en transaction QA, confirmation de l’adresse et parcours navigateur à finaliser. Priorité au parcours Premium de bout en bout et à la recette des replays. Aucun code applicatif ni schéma modifié.
@@ -24,3 +43,4 @@ PASS TypeScript ciblé et Chromium local avec réponses simulées pour les inter
 ## Suite
 
 Revue renforcée des permissions transverses avant pilote et L3 abonnements, ressources Premium et Stripe en mode test. Le lecteur public V3 reste filtré sur les ressources gratuites. La découverte et la lecture intégrales du catalogue payant seront traitées avec L3. Aucun déploiement en production.
+

@@ -4,13 +4,13 @@ export const organizationId = "889bf42c-6b84-480b-9cda-8a5b47046eee";
 const origin = "https://wtwrxxuqdvtfkkeimird.supabase.co";
 const publishable = "sb_publishable_NuOnwzzJgfRknyw_k0xexQ_IZTjGfXQ";
 
-function isolated(session: boolean) {
+function isolated(session: boolean, recovery=false) {
   return createClient<Database>(origin, publishable, {
     auth: {
       persistSession: session,
       autoRefreshToken: session,
       detectSessionInUrl: false,
-      storageKey: session ? "karanta-v3-qa-session" : "karanta-v3-qa-public",
+      storageKey: recovery ? "karanta-v3-qa-recovery" : session ? "karanta-v3-qa-session" : "karanta-v3-qa-public",
       storage:
         session && typeof window !== "undefined"
           ? window.sessionStorage
@@ -39,3 +39,6 @@ function isolated(session: boolean) {
 }
 export const catalogClient = isolated(false);
 export const authClient = isolated(true);
+
+
+export const recoveryClient = isolated(false,true);

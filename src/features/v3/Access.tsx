@@ -1,5 +1,4 @@
-import {adminCall} from "./platform/admin"
-import {teamCall} from "./platform/team"
+import {Overview} from "./Beta"
 import { journal, clock, type Study } from "./platform/study";
 import {
   loadProfileProgress,
@@ -13,111 +12,7 @@ import { familyAccess, profileFor, type Family } from "./platform/access";
 import { authClient } from "./platform/client";
 import { Simple } from "./ui/Elements";
 import { ReviewHub } from "./Exercise";
-export function Login() {
-  const navigate = useNavigate();
-  const [busy, setBusy] = useState(false),
-    [error, setError] = useState("");
-  return (
-    <Simple title="Connexion QA" img="I08">
-      <form
-        className="signin"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          if (busy) return;
-          const form = new FormData(e.currentTarget);
-          setBusy(true);
-          setError("");
-          try {
-            const { error } = await authClient.auth.signInWithPassword({
-              email: String(form.get("email")).trim(),
-              password: String(form.get("password")),
-            });
-            if (error) throw error;
-            const admin = await adminCall<{admin:boolean}>("access").catch(()=>null)
-            if(admin?.admin){
-              sessionStorage.removeItem("qa-return")
-              await navigate({to:"/v3/equipe",replace:true});return
-            }
-            const access = await familyAccess();
-            if (!access) {
-              const staff=await teamCall().catch(()=>null)
-              if(staff){
-                sessionStorage.removeItem("qa-return")
-                await navigate({to:"/v3/equipe",replace:true});return
-              }
-              await authClient.auth.signOut({ scope: "local" });
-              throw Error();
-            }
-            const back = sessionStorage.getItem("qa-return");
-            sessionStorage.removeItem("qa-return");
-            if (back === "classe") {
-              await navigate({ to: "/v3/classe", replace: true });
-              return;
-            }
-            if (
-              back &&
-              /^[a-f0-9-]{36}$/.test(back) &&
-              !access.roles.includes("parent")
-            ) {
-              await navigate({
-                to: "/v3/lecture/$sessionId",
-                params: { sessionId: back },
-                replace: true,
-              });
-              return;
-            }
-            if (!access.roles.includes("parent")) {
-              const recent = await journal(access.own.id).catch(() => []);
-              if (recent.length) {
-                await navigate({
-                  to: "/v3/lecture/$sessionId",
-                  params: { sessionId: recent[0].session_id },
-                  replace: true,
-                });
-                return;
-              }
-            }
-            await navigate({
-              to: access.roles.includes("parent") ? "/v3/parent" : "/v3/eleve",
-              replace: true,
-            });
-          } catch {
-            setError(
-              "Connexion impossible. Vérifiez le compte QA, son rôle et votre connexion.",
-            );
-          } finally {
-            setBusy(false);
-          }
-        }}
-      >
-        <p>
-          Utilisez uniquement un compte QA élève, parent, professeur, assistant ou administrateur. Les profils de
-          démonstration restent disponibles sans connexion.
-        </p>
-        <label>
-          Adresse e-mail
-          <input name="email" type="email" required autoComplete="username" />
-        </label>
-        <label>
-          Mot de passe
-          <input
-            name="password"
-            type="password"
-            required
-            autoComplete="current-password"
-          />
-        </label>
-        {error && <p role="alert">{error}</p>}
-        <button className="btn full" disabled={busy}>
-          {busy ? "Vérification…" : "Se connecter"}
-        </button>
-        <Link className="row" to="/v3/espace">
-          Revenir aux profils de démonstration
-        </Link>
-      </form>
-    </Simple>
-  );
-}
+export {Login} from "./BetaAuth"
 export function PrivateSpace({ role }: { role: "learner" | "parent" }) {
   const navigate = useNavigate();
   const [access, set] =
@@ -162,7 +57,7 @@ export function PrivateSpace({ role }: { role: "learner" | "parent" }) {
       img="I08"
     >
       <h2>{access.own.preferred_name || access.own.full_name}</h2>
-      <Link to="/v3/classe" className="btn full">Mes classes et mon planning</Link>
+      {<Link to="/v3/classe" className="btn full">Mes classes et mon planning</Link>}
       <Dashboard a={access} />
       <Link to="/v3/apprendre" className="row">
         Explorer les cours publics
@@ -241,6 +136,7 @@ function Dashboard({ a }: { a: Family }) {
           ? "Mon bilan"
           : "Bilan de " + (active.preferred_name || active.full_name)}
       </h2>
+      {a.roles.includes("parent")&&id!==a.own.id&&<Overview key={"family-"+id} profile={id}/>}
       <ReviewHub key={id} profile={id} />
       {rows === null || state === "error" ? (
         <p role="alert">Suivi indisponible. Rechargez la page.</p>

@@ -1,3 +1,4 @@
+import {Invitations} from "./Beta"
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowUp,
@@ -816,7 +817,7 @@ export function Admin() {
               })}
             </div>
             {tab === 0 && <Catalog data={data} {...props} />}
-            {tab === 1 && <UsersPanel data={data} act={act} />}
+            {tab === 1 && <><Invitations/><UsersPanel data={data} act={act} /></>}
             {tab === 2 && <AccessPanel data={data} {...props} />}
             {tab === 3 && (
               <section className="desk">

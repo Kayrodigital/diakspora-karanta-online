@@ -1,3 +1,4 @@
+import {Overview} from "./Beta"
 import {adminCall} from "./platform/admin"
 import {Admin,TeacherQueue} from "./Admin"
 import {useEffect,useState} from "react"
@@ -117,7 +118,7 @@ export function Team(){
  <fieldset disabled={busy}>
  {b?<Editor key={b.id} work={work} b={b} act={act}/>:<>
  {teacher&&<TeacherQueue/>}
- {teacher&&<Link className="btn full" to="/v3/classe">Mes classes et mon planning</Link>}
+ {teacher&&<Overview teacher reviews={work.checks.length+work.books.filter(b=>b.stage==="review").length}/>}
  {teacher&&<div className="teamTabs">{[["Cours",work.books.length],["Questions",work.questions.filter(q=>!q.items?.at(-1)?.staff).length],["À valider",work.checks.length]].map(([label,n],i)=><button key={label} aria-pressed={tab===i} onClick={()=>{show(i);notify("");fail("")}}>{i===0?<BookOpen/>:i===1?<MessagesSquare/>:<ClipboardCheck/>}{label} · {n}</button>)}</div>}
  {tab===0&&<>
  {teacher&&<details className="desk"><summary><Plus/> Créer un cours</summary><form onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);void act("create",{title:f.get("title"),subject:f.get("subject"),share:f.has("share")})}}>

@@ -1,43 +1,63 @@
-import {Link,Navigate} from "@tanstack/react-router"
-import {authClient} from "./platform/client"
-import {teamCall} from "./platform/team"
+import { adminCall } from "./platform/admin";
+import { Link, Navigate } from "@tanstack/react-router";
+import { authClient } from "./platform/client";
+import { teamCall } from "./platform/team";
 import { familyAccess } from "./platform/access";
 import { PrivateSpace } from "./Access";
 import { useState, useEffect } from "react";
-import { clearCatalogue } from "./catalogue";
-import { books, course, labels } from "./domain/lesson";
-import { changePerson, person, profiles, saved } from "./platform/demo";
-import { Notes, Row, Simple } from "./ui/Elements";
-import { V3Link } from "./ui/Link";
+
+import { books, labels } from "./domain/lesson";
+
+import { Row, Simple } from "./ui/Elements";
 export function Other({ page }: { page: string }) {
-  const [letter, set] = useState(""),
-    [selected, selectProfile] = useState(person);
-  const [role, identify] = useState<"parent" | "learner" | "team" | null>();
+  const [letter, set] = useState("");
+  const [role, identify] = useState<
+    "parent" | "learner" | "team" | "blocked" | null
+  >();
   useEffect(() => {
     let live = true;
-    if (page === "espace")
-      familyAccess()
-        .then(async (a) => {
-          if(!a && (await authClient.auth.getSession()).data.session && await teamCall().catch(()=>null)){if(live)identify("team");return}
-          if (live)
-            identify(
-              a ? (a.roles.includes("parent") ? "parent" : "learner") : null,
-            );
+    if (page === "espace") {
+      async function resolve() {
+        const session = (await authClient.auth.getSession()).data.session;
+        if (!session) return null;
+        if ((await adminCall<{ admin: boolean }>("access")).admin)
+          return "team" as const;
+        const a = await familyAccess();
+        if (a)
+          return a.roles.includes("parent")
+            ? ("parent" as const)
+            : ("learner" as const);
+        return (await teamCall().catch(() => null))
+          ? ("team" as const)
+          : ("blocked" as const);
+      }
+      resolve()
+        .then((r) => {
+          if (live) identify(r);
         })
         .catch(() => {
-          if (live) identify(null);
+          if (live) identify("blocked");
         });
+    }
     return () => {
       live = false;
     };
   }, [page]);
-  if (page === "espace" && role === "team")return <Navigate to="/v3/equipe" replace/>;
-  if (page === "espace" && role !== null && role!=="team")
-    return role ? (
-      <PrivateSpace role={role} />
-    ) : (
-      <p className="wrap">Chargement…</p>
+  if (page === "espace" && role === "blocked")
+    return (
+      <Simple title="Mon espace" img="I08">
+        <p>Accès indisponible. Vérifiez votre compte.</p>
+        <Link className="btn full" to="/v3/connexion">
+          Se reconnecter
+        </Link>
+      </Simple>
     );
+  if (page === "espace" && role === "team")
+    return <Navigate to="/v3/equipe" replace />;
+  if (page === "espace" && (role === "parent" || role === "learner"))
+    return <PrivateSpace role={role} />;
+  if (page === "espace" && role === undefined)
+    return <p className="wrap">Chargement…</p>;
   if (page === "alphabet")
     return (
       <Simple title="Repérer le bâ’" img="I08">
@@ -65,55 +85,17 @@ export function Other({ page }: { page: string }) {
     );
   if (page === "espace")
     return (
-      <Simple title="Mon apprentissage" img="I08">
-        <V3Link screen="connexion" className="btn full">
-          Connexion QA
-        </V3Link>
-        <Link className="row" to="/v3/equipe">Espace professeur et assistant</Link>
-        <div key={selected}>
-          <small className="label">Profils de démonstration</small>
-          <div className="switch">
-            {profiles.map((name, i) => (
-              <button
-                key={i}
-                aria-pressed={i === selected}
-                onClick={() => {
-                  changePerson(i);
-                  clearCatalogue();
-                  selectProfile(i);
-                }}
-              >
-                {name}
-              </button>
-            ))}
-          </div>
-          <p className="localProfile">
-            Les notes et les essais de {profiles[selected]} restent sur cet
-            appareil. Ces profils fictifs sont accessibles à toute personne
-            utilisant ce navigateur.
-          </p>
-          <Row title="Explorer les cours" to="apprendre" />
-          {saved("lastQA") && (
-            <Row
-              title="Revoir la présentation QA"
-              sub="Lecture repérée sur cet appareil"
-              to={"lecture/" + saved("lastQA")}
-            />
-          )}
-          <Row
-            title={course.method}
-            sub={
-              saved("status") === "completed"
-                ? "Terminée · En autonomie"
-                : saved("status")
-                  ? "Reprendre la séance"
-                  : "Commencer"
-            }
-            to="seance"
-          />
-          {saved("bookmark") && <p>★ Séance ajoutée à vos favoris</p>}
-          <Notes />
-        </div>
+      <Simple title="Mon espace" img="I08">
+        <Link className="btn full" to="/v3/connexion">
+          Se connecter
+        </Link>
+        <p>
+          Élèves, parents, professeurs, assistants et administrateurs utilisent
+          la même connexion.
+        </p>
+        <Link className="row" to="/v3/apprendre">
+          Explorer les cours gratuits
+        </Link>
       </Simple>
     );
   const book = Number(page.slice(-1));

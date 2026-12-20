@@ -415,6 +415,12 @@ function Session({
               Voir le replay
             </a>
           )}
+          {!editable && s.status === "completed" && !s.directAllowed && (
+            <small>
+              Les replays externes sont réservés aux profils majeurs dont l’âge
+              est renseigné.
+            </small>
+          )}
           {editable && s.status === "completed" && (
             <details>
               <summary>Gérer le replay</summary>
