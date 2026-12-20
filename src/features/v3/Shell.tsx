@@ -5,6 +5,7 @@ import tokens from "./domain/tokens.json";
 import "./theme.css";
 import "./catalogue.css";
 import { Nav } from "./ui/Elements";
+import { NotificationBell } from "./Notifications";
 import { MajlissProvider, MajlissMini } from "./MajlissPlayer";
 const theme = Object.fromEntries(
   [
@@ -37,7 +38,7 @@ export function Shell() {
   return (
     <MajlissProvider>
       <div className="kv3" style={theme} lang="fr">
-        <Nav page={page} />
+        <Nav page={page} notifications={<NotificationBell page={page} />} />
         <main tabIndex={-1} id="karanta-main" key={page}>
           <Outlet />
         </main>

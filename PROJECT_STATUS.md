@@ -1,24 +1,24 @@
-# Karanta V3 · Lot L2.6 · 20 décembre 2026
+# Karanta V3 · Lot L2.7 · 20 décembre 2026
 
-**Décision** — Exercices et mémorisation en QA, branche feat/karanta-v3-l26 à partir du L2.5. Production inchangée. [Bilan L2.5](https://github.com/Kayrodigital/diakspora-karanta-online/blob/feat/karanta-v3-l25/PROJECT_STATUS.md) · [Roadmap](ROADMAP.md).
+**Décision** — Centre de notifications et rappels en QA, branche feat/karanta-v3-l27 à partir du L2.6. Production inchangée. [Bilan L2.6](https://github.com/Kayrodigital/diakspora-karanta-online/blob/feat/karanta-v3-l26/PROJECT_STATUS.md) · [Roadmap](ROADMAP.md).
 
 ## Fonctionnalités
 
-- 59 quiz rattachés aux activités des séances canoniques, 121 questions, 25 notions : 57 séances Al-Akhdari, Nahou et Tajwid. Aucun exercice publié pour le livre fictif. Contenus de recette à valider pédagogiquement ; glossaire Al-Akhdari et reprises cumulatives, exemples de Nahou du résumé existant, introduction au Tajwid.
-- QCM interactifs, indice facultatif, progression, résultat, explication, source et nouvel essai. Mémorisation cumulative par révélation puis masquage des mots pour les deux phrases de Nahou.
-- Correction serveur à partir des clés existantes. Visiteur gratuit : correction éphémère. Profil élève ou parent autorisé : tentatives et erreurs conservées, idempotence d'envoi.
-- Révision dans l'espace élève/parent (profil sélectionné). Cartes par notion, échéances, erreurs cumulées, notion consolidée à partir du troisième palier et 12 derniers quiz. Réponse erronée : +10 min ; réponses réussies aux échéances : +1/3/7/14/30 jours. Les réponses trop précoces ne font pas avancer le palier.
-- Architecture React/TanStack et design system V3 conservés. Les anciens entraînements L2.2 sont distingués des nouvelles tentatives corrigées côté serveur. Les quiz sont facultatifs : ni achèvement, ni validation automatique de séance.
+- Cloche et compteur de non-lus dans la navigation V3 pour les comptes QA éligibles (élève, parent, professeur). Centre en dialogue responsive, filtre Toutes/Non lues, lecture/non-lu, tout marquer lu, navigation interne vers révisions, planning ou bilan. Sur mobile catalogue/séance, l'en-tête compact est conservé : accès via Mon espace.
+- Rappel de révisions personnalisées calculé à partir des échéances L2.6 encore accessibles, groupé par profil. Rappels des classes actives à 15 min, 1 h (défaut) ou 24 h, annulations récentes et nouvelle clé sur report.
+- Devoir audio à corriger pour l'enseignant attribué ; correction disponible pour l'élève et son parent autorisé. Alertes parentales de retard/absence non excusée (7 jours) et validation d'une séance (30 jours). Aucun chemin de stockage, lien de réunion, donnée d'autres familles ou élève non attribué dans les notifications.
+- Préférences et état lu personnels par compte et organisation. Les événements sont recalculés à l'ouverture, au focus et toutes les 60 secondes si visible, sans créer de copies permanentes des données pédagogiques. Corrections et validations récentes : 30 jours ; devoirs en attente : 30 jours ; annulations : 7 jours. Les événements retirés ou devenus inaccessibles disparaissent.
+- PWA : contrat de payload version 1 générique, sans nom, devoir, lien ni donnée de mineur ; clic vers l'espace Karanta même origine. Aucun abonnement push, permission navigateur, fournisseur externe, e-mail, SMS, cron d'envoi ni cache de données privées.
 
 ## Recette ciblée
 
-- PASS — migration QA, 59 quiz accessibles, 121 questions, 25 notions, activités sans soumission/validation obligatoires.
-- PASS — qa/l26_check.sql (rollback) : catalogue anonyme, clés masquées, correction 0/100, doublons, tentative falsifiée bloquée, parent autorisé, autre profil refusé, répétition avant/après échéance, progression de séance et ancienne progression inchangées, Premium et brouillon refusés.
-- PASS — TypeScript ciblé des nouveaux composants et service. Chromium local connecté aux RPC QA : 0 puis 100 %, indice, mémorisation progressive, correction, aucun débordement à 320/390/768/1440 px, aucune erreur JS. Parcours authentifiés contrôlés par SQL ; recette visuelle authentifiée dans l'application Vercel à réaliser.
-- Schéma et seed QA : qa/l26_practice.sql et qa/l26_seed.sql, à appliquer ensemble dans une transaction. Ne pas appliquer en production. Le bridge historique quiz-activité nécessite que activity_id soit temporairement nullable pendant le seed, la contrainte NOT NULL est restaurée avant commit.
+- PASS — migration QA qa/l27_notifications.sql. RPC public SECURITY INVOKER, logique autorisée privée, RLS sans politiques directes et tables privées sans droits pour les clients.
+- PASS — qa/l27_check.sql (rollback) : vrai élève, parent, professeur, assistant non habilité, foyer distinct, anonymat ; fenêtres 1h/24h, report/annulation, corrections audio existantes et devoirs, validation canonique, absences, lecture idempotente et indépendante, préférences par compte, Premium et retrait classe/relation. Aucun lien de salle ni chemin audio dans le flux. Aucune fixture de recette persistée.
+- PASS — qa/l26_check.sql de non-régression et qa/l25_cache_check.cjs. qa/l27_push_check.cjs : payload générique uniquement, rejet des données supplémentaires, navigation même origine. Advisor : INFO RLS sans politiques directes volontaire pour tables non exposées ([détail](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy)).
+- PASS — TypeScript ciblé. Chromium local sur composant réel avec RPC simulés : compteurs, filtres, lecture/non-lu, tout lire, préférences, erreur/reprise, déconnexion, 320/390/768/1024/1440 sans débordement. Autorisation et données réelles testées par SQL ; parcours authentifiés complets sur la preview et appareils physiques restent à recetter.
 
 ## Limites / prochaine étape
 
-Les questionnaires sont une base formative provisoire, pas une certification de maîtrise ni un contrôle religieux. Vérifier les formulations et les sources avec l'Imam Ba ; ne pas assimiler les QCM à une correction de récitation. Pas de notation phonétique, transcription vocale ni exercice de verset inventé. Révision hors ligne et notifications différées, interface de création/édition avancée des quiz à prévoir. Pas de modification des contenus et droits Premium existants en production. Revue renforcée recommandée pour la rédaction religieuse, les permissions et la release.
+Rappels en application ouverte uniquement, pas de livraison en arrière-plan. Avant tout push : consentement par appareil, révocation, gestion des comptes/mineurs, VAPID côté serveur, tâches planifiées idempotentes, logs sans données sensibles et recette iOS/Android. Définir rétention des marqueurs de lecture et limites de charge avant production. Déclencheurs des assistants/administrateurs (flux de publication, etc.) non inclus dans L2.7. Pas de modification des fonctionnalités L2.6 ni des droits et données production.
 
-Prochain lot proposé : L2.7 — notifications et rappels programmés, y compris révisions dues, cours de classe et suivi parental.
+Prochain lot proposé : L2.8 — administration, rôles, gestion des contenus et workflows.

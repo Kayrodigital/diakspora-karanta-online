@@ -1,0 +1,352 @@
+.kv3 .notificationEntry {
+  flex: 0 0 auto;
+  position: relative;
+}
+.kv3 .notificationBell,
+.kv3 .notificationIcon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--green);
+  background: var(--paper);
+  cursor: pointer;
+}
+.kv3 .notificationBell:hover,
+.kv3 .notificationIcon:hover {
+  background: var(--mint);
+}
+.kv3 .notificationBadge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  border: 2px solid var(--paper);
+  border-radius: 12px;
+  color: var(--deep);
+  background: var(--gold);
+  font-size: 11px;
+  font-weight: 800;
+}
+.kv3 .notificationDialog {
+  box-sizing: border-box;
+  width: min(520px, calc(100vw - 32px));
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 48px);
+  margin: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 22px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 16px 70px #0a30263b;
+}
+.kv3 .notificationDialog::backdrop {
+  background: #0a30267a;
+}
+.kv3 .notificationHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.kv3 .notificationHead h2 {
+  font-size: 29px;
+}
+.kv3 .notificationHead p {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 4px 0;
+}
+.kv3 .notificationToolbar,
+.kv3 .notificationFilters,
+.kv3 .notificationActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+}
+.kv3 .notificationToolbar {
+  justify-content: space-between;
+}
+.kv3 .notificationFilters {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+}
+.kv3 .notificationControl {
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 11px;
+  background: var(--paper);
+  color: var(--green);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.kv3 .notificationControl[aria-pressed="true"],
+.kv3 .notificationControl[aria-expanded="true"] {
+  background: var(--mint);
+  border-color: var(--green);
+  font-weight: 700;
+}
+.kv3 .notificationAll {
+  margin-left: auto;
+}
+.kv3 .notificationDialog :is(button, input, select):focus-visible,
+.kv3 .notificationBell:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+}
+.kv3 .notificationDialog button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.kv3 .notificationList {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+.kv3 .notificationList li {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  align-items: start;
+  gap: 11px;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.kv3 .notificationList li[data-unread="true"] {
+  background: var(--mint);
+}
+.kv3 .notificationGlyph {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  background: var(--paper);
+  color: var(--green);
+  border-radius: 12px;
+}
+.kv3 .notificationCopy {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.kv3 .notificationName {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  line-height: 1.35;
+}
+.kv3 .notificationDot {
+  display: inline-block;
+  flex: 0 0 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+}
+.kv3 .notificationSubject {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--green);
+  margin-top: 3px;
+}
+.kv3 .notificationCopy p {
+  font-size: 14px;
+  color: var(--ink);
+  margin: 5px 0 2px;
+}
+.kv3 .notificationCopy time,
+.kv3 .notificationLimit {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+.kv3 .notificationItemActions {
+  display: flex;
+  gap: 4px 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 3px;
+}
+.kv3 .notificationLink,
+.kv3 .notificationRead {
+  border: 0;
+  background: transparent;
+  color: var(--green);
+  cursor: pointer;
+  padding: 4px 0;
+  text-align: left;
+  font: inherit;
+  font-size: 13px;
+  min-height: 44px;
+}
+.kv3 .notificationLink {
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.kv3 .notificationRead {
+  color: var(--muted);
+}
+.kv3 .notificationEmpty {
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 35px 12px;
+  color: var(--muted);
+}
+.kv3 .notificationEmpty h3 {
+  font-size: 22px;
+}
+.kv3 .notificationMessage {
+  margin: 8px 0;
+  border-radius: 10px;
+  background: #fff0d6;
+  color: #704b15;
+  padding: 10px;
+  font-size: 13px;
+}
+.kv3 .notificationSuccess {
+  background: var(--mint);
+  color: var(--green);
+}
+.kv3 .notificationSettings > p {
+  font-size: 13px;
+  color: var(--muted);
+}
+.kv3 .notificationSettings fieldset {
+  border: 0;
+  min-width: 0;
+  padding: 0;
+  margin: 10px 0;
+}
+.kv3 .notificationSettings label {
+  display: flex;
+  min-height: 50px;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  border-bottom: 1px solid var(--line);
+  padding: 8px 0;
+}
+.kv3 .notificationSettings input {
+  width: 21px;
+  height: 21px;
+  accent-color: var(--green);
+  flex: 0 0 auto;
+  cursor: pointer;
+}
+.kv3 .notificationSettings select {
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+  background: var(--paper);
+  padding: 5px 8px;
+  font: inherit;
+  max-width: 100%;
+}
+.kv3 .notificationPush {
+  background: var(--ivory);
+  border-radius: 12px;
+  padding: 13px;
+  font-size: 13px;
+}
+.kv3 .notificationPush p {
+  color: var(--muted);
+  margin-top: 6px;
+}
+.kv3 .notificationActions {
+  justify-content: flex-end;
+}
+.kv3 .notificationActions .btn {
+  min-height: 44px;
+  max-width: 100%;
+  white-space: normal;
+}
+.kv3 .notificationFooter {
+  margin-top: 18px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.kv3 .notificationSr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (min-width: 768px) and (max-width: 1199px) {
+  .kv3 .bar:has(.notificationEntry) .logo {
+    width: 130px;
+  }
+  .kv3 .bar:has(.notificationEntry) nav a {
+    padding-inline: 9px;
+    font-size: 13px;
+  }
+}
+@media (min-width: 1200px) and (max-width: 1300px) {
+  .kv3 .bar:has(.notificationEntry) nav a {
+    padding-inline: 14px;
+  }
+}
+@media (max-width: 767px) {
+  .kv3 .lessonHeader .notificationEntry {
+    display: none;
+  }
+  .kv3 .notificationDialog {
+    width: calc(100vw - 20px);
+    max-width: calc(100vw - 20px);
+    max-height: calc(100dvh - 24px);
+    padding: 16px;
+  }
+  .kv3 .bar:has(.notificationEntry) .logo {
+    width: min(172px, 50vw);
+  }
+  .kv3 .notificationAll {
+    margin-left: 0;
+  }
+}
+@media (max-width: 350px) {
+  .kv3 .notificationDialog {
+    padding: 12px;
+  }
+  .kv3 .notificationList li {
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 8px;
+    padding: 10px;
+  }
+  .kv3 .notificationGlyph {
+    width: 34px;
+    height: 34px;
+  }
+  .kv3 .notificationSettings .notificationSelect {
+    flex-wrap: wrap;
+  }
+}

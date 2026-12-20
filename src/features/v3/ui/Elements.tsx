@@ -22,7 +22,13 @@ const tabs = [
   ["boutique", "Boutique", ShoppingBag],
   ["espace", "Mon espace", UserRound],
 ] as const;
-export function Nav({ page }: { page: string }) {
+export function Nav({
+  page,
+  notifications,
+}: {
+  page: string;
+  notifications?: React.ReactNode;
+}) {
   return (
     <header
       className={page === "seance" || isCatalogue(page) ? "lessonHeader" : ""}
@@ -61,6 +67,7 @@ export function Nav({ page }: { page: string }) {
             </V3Link>
           ))}
         </nav>
+        {notifications}
       </div>
     </header>
   );
