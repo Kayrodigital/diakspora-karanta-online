@@ -14,3 +14,8 @@ Exporter boucle mute, H.264 + WebM, affiche I01/I02, objectif poids < 3 Mo burea
 ## Recette
 - Test local composant React/esbuild, Chromium : 320, 360, 375, 390, 768, 1024, 1440 ; menu mobile, récit scroll, changement de parcours, FAQ, ouverture/fermeture de vidéo simulée, préférence reduced-motion, pause et destinations.
 - Contrôler Vercel Preview et les liens réels. Avant production, préparer les métadonnées et le domaine canonique, résoudre les livres dans la base de production, valider la vidéo sur appareils réels, la conversion invitation/connexion et les mentions légales/confidentialité. Ne pas promouvoir le backend QA.
+
+## Film réalisé — L2.10.1
+Deux générations Higgsfield Seedance 2.6, 84 crédits chacune (168 maximum autorisés). Films semi-réalistes 12,04 s, originaux 1280×720 et 720×1280, sans audio. H.264 web faststart : 1280×720 (1 109 219 octets) et 540×960 (754 425 octets). Visuels contrôlés par plan. La séquence inclut enseignant/élève, livres/tablette, cours à distance et élève lisant. Pas de personnage présenté comme l'Imam Ba.
+Intégration React : vidéo responsive, sans son, en boucle, contrôle pause, affiche statique si échec ou économie de données, connexion 2G/3G, préférence de mouvement réduit ; arrêt hors écran ou onglet masqué.
+Tests Chromium locaux : lecture réelle des deux formats, pause/reprise, absence de requête vidéo en mouvement réduit / économie de données / connexion 3G, secours média indisponible, recette existante aux sept largeurs. Validation finale sur Vercel et appareils réels à effectuer avant production. Aucun changement de production.

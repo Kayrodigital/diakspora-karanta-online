@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import {
   ArrowDown,
   ArrowRight,
@@ -169,6 +175,108 @@ function Cta({
   );
 }
 
+/** Decorative introduction: no requests on reduced motion / constrained networks;
+ * stop decoding when the hero leaves the viewport or the tab is hidden. */
+function HeroFilm({
+  paused,
+  hero,
+}: {
+  paused: boolean;
+  hero: RefObject<HTMLElement | null>;
+}) {
+  const [source, setSource] = useState<string | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const failed = useRef(new Set<string>());
+  const selectedSource = useRef<string | null>(null);
+  useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const portrait = window.matchMedia("(max-width: 760px)");
+    const connection = (
+      navigator as Navigator & {
+        connection?: EventTarget & {
+          saveData?: boolean;
+          effectiveType?: string;
+        };
+      }
+    ).connection;
+    let visible = false;
+    let timer: ReturnType<typeof setTimeout>;
+    function choose(next: string | null) {
+      if (selectedSource.current === next) return;
+      selectedSource.current = next;
+      setPlaying(false);
+      setSource(next);
+    }
+    function update() {
+      clearTimeout(timer);
+      const constrained =
+        connection?.saveData ||
+        /^(slow-2g|2g|3g)$/.test(connection?.effectiveType || "");
+      if (
+        paused ||
+        reduced.matches ||
+        constrained ||
+        !visible ||
+        document.hidden
+      ) {
+        choose(null);
+        return;
+      }
+      const next =
+        "/v3/media/karanta-film-" +
+        (portrait.matches ? "mobile" : "desktop") +
+        ".mp4";
+      if (failed.current.has(next)) {
+        choose(null);
+        return;
+      }
+      timer = setTimeout(() => choose(next), 300);
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        visible = !!entries[0]?.isIntersecting;
+        update();
+      },
+      { threshold: 0.12 },
+    );
+    if (hero.current) observer.observe(hero.current);
+    const events = [reduced, portrait, connection].filter(
+      Boolean,
+    ) as EventTarget[];
+    events.forEach((target) => target.addEventListener("change", update));
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      clearTimeout(timer);
+      observer.disconnect();
+      events.forEach((target) => target.removeEventListener("change", update));
+      document.removeEventListener("visibilitychange", update);
+    };
+  }, [paused, hero]);
+  if (!source || paused) return null;
+  return (
+    <video
+      key={source}
+      className={"kl-hero-film" + (playing ? " kl-film-playing" : "")}
+      src={source}
+      autoPlay
+      muted
+      loop
+      playsInline
+      preload="none"
+      aria-hidden="true"
+      tabIndex={-1}
+      disablePictureInPicture
+      onPlaying={() => setPlaying(true)}
+      onError={() => {
+        failed.current.add(source);
+        selectedSource.current = null;
+        setPlaying(false);
+        setSource(null);
+      }}
+    />
+  );
+}
+
 export function Landing() {
   const [menu, setMenu] = useState(false);
   const [active, setActive] = useState(0);
@@ -301,6 +409,7 @@ export function Landing() {
               height="576"
             />
           </picture>
+          <HeroFilm paused={paused} hero={hero} />
           <div className="kl-hero-shade" />
           <div className="kl-wrap kl-hero-content">
             <span className="kl-kicker kl-kicker-gold">

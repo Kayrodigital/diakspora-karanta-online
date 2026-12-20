@@ -1,3 +1,13 @@
+# Karanta V3 · L2.10.1 · Préparation production et film · 20 décembre 2026
+
+**GO pour la recette du film et du catalogue en QA ; NO-GO pour la bascule production.** Branche feat/karanta-v3-l2101, issue de feat/karanta-v3-landing.
+
+- Deux films Higgsfield de 12 secondes réalisés (16:9 et 9:16), 84 crédits chacun, budget autorisé de 168 crédits respecté. Visuels 3D semi-réalistes, sans son. Encodages web H.264 (1,11 Mo et 0,75 Mo), chargement conditionnel, lecture en boucle et bouton pause, affiche statique de secours. Recette Chromium locale réussie sur sept largeurs, avec mouvement réduit, économie de données, connexion lente et erreur média.
+- Décisions confirmées : conserver le plan Supabase actuel ; autoriser la diffusion gratuite des dix vidéos Nahou/Tajwid via YouTube en production après migration sécurisée.
+- Catalogue : scripts candidats import brouillon et publication des 10 vidéos autorisées, testés sur organisation synthétique QA dans des transactions annulées. Relance sans doublon, accès anonyme refusé aux brouillons puis autorisé aux 10 ressources publiées, données historiques intactes, aucune donnée synthétique résiduelle. Voir ops/l2101/README.md.
+- Inventaire de portage V3 : 43 fonctions QA dont 11 publiques, 21 tables privées avec RLS ; références QA à remapper. Production préflight négatif : 11 RPC manquantes, 2 livres absents. Aucune écriture production ; 3 comptes, 1 note, 1 progression, 57 vidéos historiques recensées.
+- Reste à préparer : environnement isolé sans surclassement, sauvegarde/restauration vérifiée, portage des services et RLS, tests d'authentification réels, recette mobile physique et validation visuelle du film ; bascule uniquement après GO. Stripe et hébergement Premium différés.
+
 # Karanta V3 · Landing de présentation · 20 décembre 2026
 
 Branche dédiée feat/karanta-v3-landing à partir de L2.10. Nouvelle route /presentation, indépendante de l'accueil applicatif. QA seulement ; aucune bascule de production.

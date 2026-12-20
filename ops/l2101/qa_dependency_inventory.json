@@ -1,0 +1,687 @@
+{
+  "tables": [
+    {
+      "rls": true,
+      "name": "qa23_books",
+      "policies": 0
+    },
+    {
+      "rls": true,
+      "name": "qa23_log",
+      "policies": 0
+    },
+    {
+      "rls": true,
+      "name": "qa23_scope",
+      "policies": 0
+    },
+    {
+      "rls": true,
+      "name": "qa23_staff",
+      "policies": 0
+    },
+    {
+      "rls": true,
+      "name": "qa24_groups",
+      "policies": 0
+    },
+    {
+      "rls": true,
+      "name": "qa24_lessons",
+      "policies": 0
+    },
+    {
+      "rls": true,
+      "name": "qa24_requests",
+      "policies": 0
+    },
+    {
+      "rls": true,
+      "name": "qa24_voice",
+      "policies": 0
+    },
+    {
+      "rls": true,
+      "name": "qa26_questions",
+      "policies": 0
+    },
+    {
+      "rls": true,
+      "name": "qa26_quizzes",
+      "policies": 0
+    },
+    {
+      "rls": true,
+      "name": "qa26_review_events",
+      "policies": 0
+    },
+    {
+      "rls": true,
+      "name": "qa26_review_state",
+      "policies": 0
+    },
+    {
+      "rls": true,
+      "name": "qa26_submissions",
+      "policies": 0
+    },
+    {
+      "rls": true,
+      "name": "qa27_preferences",
+      "policies": 0
+    },
+    {
+      "rls": true,
+      "name": "qa27_reads",
+      "policies": 0
+    },
+    {
+      "rls": true,
+      "name": "qa282_invites",
+      "policies": 0
+    },
+    {
+      "rls": true,
+      "name": "qa28_log",
+      "policies": 0
+    },
+    {
+      "rls": true,
+      "name": "qa28_queue",
+      "policies": 0
+    },
+    {
+      "rls": true,
+      "name": "qa29_feedback",
+      "policies": 0
+    },
+    {
+      "rls": true,
+      "name": "qa_resource_grants",
+      "policies": 0
+    },
+    {
+      "rls": true,
+      "name": "qa_study",
+      "policies": 0
+    }
+  ],
+  "functions": [
+    {
+      "args": "b text",
+      "name": "qa23_access",
+      "pilot": false,
+      "schema": "private",
+      "definer": true,
+      "auth_uid": true,
+      "dependencies": [
+        "qa23_books",
+        "qa23_member",
+        "qa23_scope"
+      ],
+      "fixed_qa_org": false
+    },
+    {
+      "args": "w private.qa23_books",
+      "name": "qa23_check",
+      "pilot": false,
+      "schema": "private",
+      "definer": true,
+      "auth_uid": false,
+      "dependencies": [],
+      "fixed_qa_org": false
+    },
+    {
+      "args": "",
+      "name": "qa23_member",
+      "pilot": false,
+      "schema": "private",
+      "definer": true,
+      "auth_uid": true,
+      "dependencies": [
+        "qa23_staff"
+      ],
+      "fixed_qa_org": true
+    },
+    {
+      "args": "w private.qa23_books",
+      "name": "qa23_publish",
+      "pilot": false,
+      "schema": "private",
+      "definer": true,
+      "auth_uid": true,
+      "dependencies": [
+        "qa23_check"
+      ],
+      "fixed_qa_org": true
+    },
+    {
+      "args": "path text",
+      "name": "qa23_unused",
+      "pilot": false,
+      "schema": "private",
+      "definer": true,
+      "auth_uid": true,
+      "dependencies": [
+        "qa23_access",
+        "qa23_books"
+      ],
+      "fixed_qa_org": false
+    },
+    {
+      "args": "p_profile uuid, p_course uuid",
+      "name": "qa242_class_scope",
+      "pilot": false,
+      "schema": "private",
+      "definer": true,
+      "auth_uid": true,
+      "dependencies": [
+        "qa24_teacher"
+      ],
+      "fixed_qa_org": false
+    },
+    {
+      "args": "",
+      "name": "qa242_no_public_room",
+      "pilot": false,
+      "schema": "private",
+      "definer": true,
+      "auth_uid": false,
+      "dependencies": [
+        "qa24_groups"
+      ],
+      "fixed_qa_org": false
+    },
+    {
+      "args": "pathname text, writing boolean",
+      "name": "qa24_audio",
+      "pilot": false,
+      "schema": "private",
+      "definer": true,
+      "auth_uid": true,
+      "dependencies": [
+        "qa24_family",
+        "qa24_lessons",
+        "qa24_teacher",
+        "qa24_voice"
+      ],
+      "fixed_qa_org": false
+    },
+    {
+      "args": "l uuid",
+      "name": "qa24_family",
+      "pilot": false,
+      "schema": "private",
+      "definer": true,
+      "auth_uid": true,
+      "dependencies": [],
+      "fixed_qa_org": true
+    },
+    {
+      "args": "g uuid",
+      "name": "qa24_teacher",
+      "pilot": false,
+      "schema": "private",
+      "definer": true,
+      "auth_uid": true,
+      "dependencies": [
+        "qa23_member",
+        "qa24_groups"
+      ],
+      "fixed_qa_org": true
+    },
+    {
+      "args": "rid uuid",
+      "name": "qa25_public_recording",
+      "pilot": false,
+      "schema": "private",
+      "definer": true,
+      "auth_uid": false,
+      "dependencies": [],
+      "fixed_qa_org": false
+    },
+    {
+      "args": "pathname text",
+      "name": "qa25_storage_visible",
+      "pilot": false,
+      "schema": "private",
+      "definer": true,
+      "auth_uid": true,
+      "dependencies": [
+        "qa25_public_recording"
+      ],
+      "fixed_qa_org": false
+    },
+    {
+      "args": "",
+      "name": "qa26_after_quiz_answer",
+      "pilot": false,
+      "schema": "private",
+      "definer": true,
+      "auth_uid": false,
+      "dependencies": [
+        "qa26_apply_answer",
+        "qa26_questions"
+      ],
+      "fixed_qa_org": false
+    },
+    {
+      "args": "pid uuid, qid uuid, correct boolean",
+      "name": "qa26_apply_answer",
+      "pilot": false,
+      "schema": "private",
+      "definer": true,
+      "auth_uid": false,
+      "dependencies": [
+        "qa26_questions",
+        "qa26_review_state"
+      ],
+      "fixed_qa_org": false
+    },
+    {
+      "args": "aid uuid",
+      "name": "qa26_attempt_read",
+      "pilot": false,
+      "schema": "private",
+      "definer": true,
+      "auth_uid": false,
+      "dependencies": [],
+      "fixed_qa_org": false
+    },
+    {
+      "args": "qid uuid",
+      "name": "qa26_available",
+      "pilot": true,
+      "schema": "private",
+      "definer": true,
+      "auth_uid": false,
+      "dependencies": [
+        "qa24_groups",
+        "qa26_quizzes",
+        "qa_can_read_resource"
+      ],
+      "fixed_qa_org": false
+    },
+    {
+      "args": "qid uuid, oid uuid",
+      "name": "qa26_feedback",
+      "pilot": false,
+      "schema": "private",
+      "definer": true,
+      "auth_uid": false,
+      "dependencies": [
+        "qa26_questions"
+      ],
+      "fixed_qa_org": false
+    },
+    {
+      "args": "pid uuid, org uuid",
+      "name": "qa26_profile",
+      "pilot": false,
+      "schema": "private",
+      "definer": true,
+      "auth_uid": true,
+      "dependencies": [],
+      "fixed_qa_org": false
+    },
+    {
+      "args": "qid uuid",
+      "name": "qa26_question_json",
+      "pilot": false,
+      "schema": "private",
+      "definer": true,
+      "auth_uid": false,
+      "dependencies": [
+        "qa26_questions"
+      ],
+      "fixed_qa_org": false
+    },
+    {
+      "args": "qid uuid",
+      "name": "qa26_question_read",
+      "pilot": false,
+      "schema": "private",
+      "definer": true,
+      "auth_uid": false,
+      "dependencies": [
+        "qa26_quiz_read"
+      ],
+      "fixed_qa_org": false
+    },
+    {
+      "args": "qid uuid",
+      "name": "qa26_quiz_read",
+      "pilot": false,
+      "schema": "private",
+      "definer": true,
+      "auth_uid": false,
+      "dependencies": [
+        "qa26_available",
+        "qa26_registered"
+      ],
+      "fixed_qa_org": false
+    },
+    {
+      "args": "qid uuid",
+      "name": "qa26_registered",
+      "pilot": false,
+      "schema": "private",
+      "definer": true,
+      "auth_uid": false,
+      "dependencies": [
+        "qa26_quizzes"
+      ],
+      "fixed_qa_org": false
+    },
+    {
+      "args": "aid uuid",
+      "name": "qa26_registered_attempt",
+      "pilot": false,
+      "schema": "private",
+      "definer": true,
+      "auth_uid": false,
+      "dependencies": [
+        "qa26_registered"
+      ],
+      "fixed_qa_org": false
+    },
+    {
+      "args": "qid uuid, answers jsonb",
+      "name": "qa26_validate_answers",
+      "pilot": false,
+      "schema": "private",
+      "definer": true,
+      "auth_uid": false,
+      "dependencies": [
+        "qa26_available"
+      ],
+      "fixed_qa_org": false
+    },
+    {
+      "args": "org uuid, prefs jsonb",
+      "name": "qa27_events",
+      "pilot": false,
+      "schema": "private",
+      "definer": false,
+      "auth_uid": true,
+      "dependencies": [
+        "qa24_audio",
+        "qa24_family",
+        "qa24_groups",
+        "qa24_lessons",
+        "qa24_teacher",
+        "qa24_voice",
+        "qa26_available",
+        "qa26_profile",
+        "qa26_review_state",
+        "qa_can_read_resource"
+      ],
+      "fixed_qa_org": false
+    },
+    {
+      "args": "p_action text, p_payload jsonb",
+      "name": "qa27_rpc",
+      "pilot": true,
+      "schema": "private",
+      "definer": true,
+      "auth_uid": true,
+      "dependencies": [
+        "qa23_member",
+        "qa24_groups",
+        "qa27_events",
+        "qa27_preferences",
+        "qa27_reads"
+      ],
+      "fixed_qa_org": true
+    },
+    {
+      "args": "op text, p jsonb",
+      "name": "qa282_beta",
+      "pilot": false,
+      "schema": "private",
+      "definer": true,
+      "auth_uid": true,
+      "dependencies": [
+        "qa23_staff",
+        "qa282_invites",
+        "qa28_admin",
+        "qa28_log"
+      ],
+      "fixed_qa_org": true
+    },
+    {
+      "args": "",
+      "name": "qa282_guard",
+      "pilot": false,
+      "schema": "private",
+      "definer": true,
+      "auth_uid": false,
+      "dependencies": [
+        "qa24_groups"
+      ],
+      "fixed_qa_org": false
+    },
+    {
+      "args": "op text, p jsonb",
+      "name": "qa28_admin",
+      "pilot": true,
+      "schema": "private",
+      "definer": true,
+      "auth_uid": true,
+      "dependencies": [
+        "qa23_access",
+        "qa23_books",
+        "qa23_log",
+        "qa23_member",
+        "qa23_scope",
+        "qa23_staff",
+        "qa24_groups",
+        "qa28_log",
+        "qa28_nodes",
+        "qa28_queue",
+        "qa_resource_grants"
+      ],
+      "fixed_qa_org": true
+    },
+    {
+      "args": "bid uuid",
+      "name": "qa28_nodes",
+      "pilot": false,
+      "schema": "private",
+      "definer": false,
+      "auth_uid": false,
+      "dependencies": [
+        "qa23_books"
+      ],
+      "fixed_qa_org": true
+    },
+    {
+      "args": "op text, p jsonb",
+      "name": "qa29_feedback",
+      "pilot": false,
+      "schema": "private",
+      "definer": true,
+      "auth_uid": true,
+      "dependencies": [
+        "qa282_invites",
+        "qa29_feedback"
+      ],
+      "fixed_qa_org": true
+    },
+    {
+      "args": "resource uuid",
+      "name": "qa_can_read_resource",
+      "pilot": false,
+      "schema": "private",
+      "definer": true,
+      "auth_uid": true,
+      "dependencies": [
+        "qa_resource_grants"
+      ],
+      "fixed_qa_org": false
+    },
+    {
+      "args": "p_session uuid",
+      "name": "qa26_catalog",
+      "pilot": false,
+      "schema": "public",
+      "definer": true,
+      "auth_uid": false,
+      "dependencies": [
+        "qa26_available",
+        "qa26_question_json"
+      ],
+      "fixed_qa_org": false
+    },
+    {
+      "args": "p_profile uuid, p_question uuid, p_option uuid, p_request uuid",
+      "name": "qa26_review_answer",
+      "pilot": false,
+      "schema": "public",
+      "definer": true,
+      "auth_uid": true,
+      "dependencies": [
+        "qa26_apply_answer",
+        "qa26_available",
+        "qa26_feedback",
+        "qa26_profile",
+        "qa26_questions",
+        "qa26_review_events",
+        "qa26_review_state"
+      ],
+      "fixed_qa_org": false
+    },
+    {
+      "args": "p_profile uuid",
+      "name": "qa26_review_list",
+      "pilot": false,
+      "schema": "public",
+      "definer": true,
+      "auth_uid": false,
+      "dependencies": [
+        "qa26_available",
+        "qa26_profile",
+        "qa26_question_json",
+        "qa26_review_state"
+      ],
+      "fixed_qa_org": false
+    },
+    {
+      "args": "p_quiz uuid, p_answers jsonb, p_profile uuid, p_request uuid",
+      "name": "qa26_submit",
+      "pilot": false,
+      "schema": "public",
+      "definer": true,
+      "auth_uid": false,
+      "dependencies": [
+        "qa26_feedback",
+        "qa26_profile",
+        "qa26_submissions",
+        "qa26_validate_answers"
+      ],
+      "fixed_qa_org": false
+    },
+    {
+      "args": "p_action text, p_payload jsonb",
+      "name": "qa27_center",
+      "pilot": false,
+      "schema": "public",
+      "definer": false,
+      "auth_uid": false,
+      "dependencies": [
+        "qa27_rpc"
+      ],
+      "fixed_qa_org": false
+    },
+    {
+      "args": "op text, p jsonb",
+      "name": "qa282_beta",
+      "pilot": false,
+      "schema": "public",
+      "definer": false,
+      "auth_uid": false,
+      "dependencies": [
+        "qa282_beta"
+      ],
+      "fixed_qa_org": false
+    },
+    {
+      "args": "op text, p jsonb",
+      "name": "qa28_admin",
+      "pilot": false,
+      "schema": "public",
+      "definer": false,
+      "auth_uid": false,
+      "dependencies": [
+        "qa28_admin"
+      ],
+      "fixed_qa_org": false
+    },
+    {
+      "args": "op text, p jsonb",
+      "name": "qa29_feedback",
+      "pilot": false,
+      "schema": "public",
+      "definer": false,
+      "auth_uid": false,
+      "dependencies": [
+        "qa29_feedback"
+      ],
+      "fixed_qa_org": false
+    },
+    {
+      "args": "op text, p jsonb",
+      "name": "qa_classes_v3",
+      "pilot": true,
+      "schema": "public",
+      "definer": true,
+      "auth_uid": true,
+      "dependencies": [
+        "qa23_member",
+        "qa24_audio",
+        "qa24_family",
+        "qa24_groups",
+        "qa24_lessons",
+        "qa24_requests",
+        "qa24_teacher",
+        "qa24_voice"
+      ],
+      "fixed_qa_org": true
+    },
+    {
+      "args": "p_profile uuid, p_action text, p_session uuid, p_resource uuid, p_seconds integer, p_body text",
+      "name": "qa_study_v3",
+      "pilot": false,
+      "schema": "public",
+      "definer": true,
+      "auth_uid": true,
+      "dependencies": [
+        "qa23_staff",
+        "qa24_groups",
+        "qa_can_read_resource",
+        "qa_study"
+      ],
+      "fixed_qa_org": true
+    },
+    {
+      "args": "op text, payload jsonb",
+      "name": "qa_team_v3",
+      "pilot": false,
+      "schema": "public",
+      "definer": true,
+      "auth_uid": true,
+      "dependencies": [
+        "qa23_access",
+        "qa23_books",
+        "qa23_check",
+        "qa23_log",
+        "qa23_member",
+        "qa23_publish",
+        "qa23_scope",
+        "qa23_staff",
+        "qa242_class_scope"
+      ],
+      "fixed_qa_org": true
+    }
+  ]
+}
