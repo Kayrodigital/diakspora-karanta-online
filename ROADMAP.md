@@ -1,0 +1,20 @@
+# Feuille de route proposée
+
+**Avant L2.5**, traiter les écarts prioritaires du [bilan](PROJECT_STATUS.md) et rejouer les parcours sur la même prévisualisation.
+
+| Lot | Résultat attendu |
+|---|---|
+| L2.5 | Majliss, écoute continue et PWA en connexion faible |
+| L2.6 | Exercices reliés aux séances, autocorrection et mémorisation |
+| L2.7 | Notifications et rappels programmés |
+| L2.8 | Administration, rôles et gestion des contenus |
+| L3 | Abonnements et accès Premium, Stripe en test |
+| L3.1 | Boutique, panier et commandes |
+| L3.2 | Challenges et engagement |
+| L4 | Parité Figma des parcours et états restants |
+| L4.1 | SEO, performance et accessibilité |
+| L4.2 | Sécurité, vie privée et protection des mineurs |
+| L5 | Pilote, sauvegarde, retour arrière et décision explicite de mise en production |
+| L6 | Application mobile native |
+
+Les contrôles de sécurité restent obligatoires à chaque lot. Prioriser un modèle plus puissant pour la revue des permissions croisées, les paiements et les migrations sensibles.
