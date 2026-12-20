@@ -1,11 +1,11 @@
 # Feuille de route proposée
 
-**L2.5** — Majliss en QA, voir le [bilan](PROJECT_STATUS.md). Suite proposée L2.6. Les limites fournisseur et la recette complète restent à lever avant pilote.
+**L2.6** — Exercices et mémorisation en QA, voir le [bilan](PROJECT_STATUS.md). Suite proposée L2.7. Les limites fournisseur et la recette complète restent à lever avant pilote.
 
 | Lot | Résultat attendu |
 |---|---|
 | L2.5 | Majliss et écoute continue intégrés en QA. PWA préparée, téléchargement durable et mobile réel à vérifier. |
-| L2.6 | Exercices reliés aux séances, autocorrection et mémorisation |
+| L2.6 | 59 quiz reliés aux séances, autocorrection et mémorisation en QA. Recette pédagogique et parcours authentifiés à compléter. |
 | L2.7 | Notifications et rappels programmés |
 | L2.8 | Administration, rôles et gestion des contenus |
 | L3 | Abonnements et accès Premium, Stripe en test |

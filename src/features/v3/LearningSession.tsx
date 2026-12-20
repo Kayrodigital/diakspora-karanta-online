@@ -1,5 +1,4 @@
 import {CourseFile} from "./CourseFile"
-import {akhdari} from "./platform/books"
 import { Video } from "./Player";
 import { Questions } from "./Questions";
 import { Exercise } from "./Exercise";
@@ -278,14 +277,11 @@ export function LearningSession({
       )}
       {files.map(f=><CourseFile key={f.path} {...f}/>)}
       {sync && <p role="alert">Reprise indisponible. Vérifiez la connexion.</p>}
-      {a !== undefined && (book.id===akhdari?/^(0[1-9]|[1-4]\d|5[0-7]) —/.test(session.title):["29ef7720-b920-4e7e-a3ad-61bee1112768","31fe5d43-a524-4281-8b05-8ed232034c51"].includes(session.id)) && (
-        <Exercise
-          book={book.id}
-          n={book.id===akhdari?Number(session.title.slice(0,2)):1}
-          profile={a ? profileFor(a).id : undefined}
-          id={session.id}
-        />
-      )}
+      {a !== undefined && <Exercise
+        key={session.id+"-"+(a ? profileFor(a).id : "guest")}
+        profile={a ? profileFor(a).id : undefined}
+        id={session.id}
+      />}
       {a && <Questions profile={profileFor(a).id} id={session.id} />}
       {a ? (
         <Tracker a={a} sessionId={session.id} lessonId={lesson.id} />
@@ -316,3 +312,4 @@ export function LearningSession({
     </section>
   );
 }
+

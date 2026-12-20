@@ -11,6 +11,7 @@ import { useEffect, useState } from "react";
 import { familyAccess, profileFor, type Family } from "./platform/access";
 import { authClient } from "./platform/client";
 import { Simple } from "./ui/Elements";
+import { ReviewHub } from "./Exercise";
 export function Login() {
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false),
@@ -234,6 +235,7 @@ function Dashboard({ a }: { a: Family }) {
           ? "Mon bilan"
           : "Bilan de " + (active.preferred_name || active.full_name)}
       </h2>
+      <ReviewHub key={id} profile={id} />
       {rows === null || state === "error" ? (
         <p role="alert">Suivi indisponible. Rechargez la page.</p>
       ) : !rows || !subjects ? (
@@ -294,7 +296,7 @@ function Dashboard({ a }: { a: Family }) {
                 </p>
                 {tried.length > 0 && (
                   <p>
-                    Exercices réussis au dernier essai ·{" "}
+                    Anciens entraînements réussis (avant L2.6) ·{" "}
                     {tried.filter((r) => r.correct).length} sur {tried.length}
                   </p>
                 )}
@@ -333,7 +335,7 @@ function Dashboard({ a }: { a: Family }) {
                             </small>
                             {!!r?.attempts && (
                               <small>
-                                {r.correct ? "Exercice réussi" : "À revoir"} ·{" "}
+                                {r.correct ? "Ancien exercice réussi" : "Ancien exercice à revoir"} ·{" "}
                                 {r.attempts} essai{r.attempts > 1 ? "s" : ""}
                               </small>
                             )}
@@ -351,4 +353,5 @@ function Dashboard({ a }: { a: Family }) {
     </>
   );
 }
+
 
