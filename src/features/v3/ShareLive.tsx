@@ -1,6 +1,7 @@
 import {useState} from "react";
 import {calendar,type Group,type Meeting} from "./platform/classes";
 import {directUrl,upcomingSeries} from "./platform/liveLinks";
+import {liveShareNotice} from "./platform/releaseGuard";
 
 export function ShareLive({s,g,teacher,now}:{s:Meeting;g:Group;teacher:boolean;now:number}){
   const [feedback,setFeedback]=useState("");
@@ -24,7 +25,7 @@ export function ShareLive({s,g,teacher,now}:{s:Meeting;g:Group;teacher:boolean;n
     {teacher&&<>
       <button className="btn" onClick={()=>copy(invitation)}>Copier l’invitation WhatsApp ou e-mail</button>
       {!g.members.length&&<p>La classe est vide. Ajoutez vos élèves dans l’onglet Élèves.</p>}
-      <small>En test, partagez cette invitation vous-même. Les e-mails automatiques sont désactivés.</small>
+      <small>{liveShareNotice}</small>
     </>}
     {feedback&&<p role="status">{feedback}</p>}
     <details open={feedback.startsWith("Sélectionnez")||undefined}>

@@ -39,3 +39,11 @@ for(const changes of [{VITE_SUPABASE_URL:"https://wtwrxxuqdvtfkkeimird.supabase.
  assert.equal(releaseMode(target,{...cfg,...changes}),"blocked");
 assert.equal(releaseMode("localhost",{}),"qa");
 console.log("PASS activation explicite, isolation QA et production, destination incorrecte refusée");
+const {shareNotice}=m.exports;
+const on={...cfg,VITE_KARANTA_LIVE_EMAILS:"enabled"};
+assert.match(shareNotice(target,on),/^Les élèves recevront automatiquement un e-mail d’invitation\. Vous pouvez également partager le lien directement\.$/);
+for(const v of [undefined,"","true","false","disabled"])
+ assert.match(shareNotice(target,{...cfg,VITE_KARANTA_LIVE_EMAILS:v}),/^Partagez cette invitation/);
+for(const vars of [{},{VITE_KARANTA_LIVE_EMAILS:"enabled"}]) assert.match(shareNotice("localhost",vars),/^En test/);
+assert.doesNotMatch(shareNotice("localhost",on),/automatiquement|En test/);
+console.log("PASS message de partage : automatique seulement si activé en production, test seulement en QA");

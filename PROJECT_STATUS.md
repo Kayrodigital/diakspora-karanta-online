@@ -178,4 +178,5 @@ Revue renforcée des permissions transverses avant pilote et L3 abonnements, res
 - Défauts bloquants corrigés : création de classe impossible (portée des cours), avis « cours mis à jour » répété chaque semaine, second report ou seconde annulation d'une série non annoncés, e-mails vers une page absente après le retour.
 - Ordre de bascule : définir APP_URL et déployer send-live-notifications avant la migration. Sinon, les e-mails des directs contiennent un lien incomplet.
 - Erreur TypeScript de ShareLive.tsx corrigée : upcomingSeries conserve le type des séances.
+- Message de partage des directs : texte de test en QA seulement ; en production, partage manuel par défaut. L'annonce d'un e-mail automatique exige VITE_KARANTA_LIVE_EMAILS=enabled. À définir dans Vercel (Production), puis redéployer, seulement après réception d'un e-mail réel envoyé par la tâche planifiée. À retirer, puis redéployer, si les envois sont coupés : le site ne détecte pas une panne.
 - Verdict : NO GO tant que la recette n'a pas été rejouée sur une sauvegarde fraîche. Non testés : SMTP et Brevo réels, tâches planifiées, téléphone physique.
