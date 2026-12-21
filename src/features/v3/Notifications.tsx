@@ -1,3 +1,4 @@
+import { live } from "./platform/releaseGuard";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Bell,
@@ -316,7 +317,7 @@ export function NotificationBell({ page }: { page: string }) {
             <p>Les préférences sont personnelles à votre compte.</p>
             <fieldset disabled={busy}>
               <legend className="notificationSr">Types de notifications</legend>
-              {inbox.family && (
+              {inbox.family && !live && (
                 <label>
                   <span>Révisions à échéance</span>
                   <input

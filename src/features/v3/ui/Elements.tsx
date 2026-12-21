@@ -1,3 +1,4 @@
+import { live } from "../platform/releaseGuard";
 import {
   ArrowLeft,
   BookOpen,
@@ -22,6 +23,8 @@ const tabs = [
   ["boutique", "Boutique", ShoppingBag],
   ["espace", "Mon espace", UserRound],
 ] as const;
+// La boutique V3 reste une page d’attente : elle n’est pas proposée pendant la bêta.
+const visible = tabs.filter(([k]) => !live || k !== "boutique");
 export function Nav({
   page,
   notifications,
@@ -45,7 +48,7 @@ export function Nav({
           <UserRound />
         </V3Link>
         <nav aria-label="Navigation principale">
-          {tabs.map(([k, t, I]) => (
+          {visible.map(([k, t, I]) => (
             <V3Link
               key={k}
               screen={k}

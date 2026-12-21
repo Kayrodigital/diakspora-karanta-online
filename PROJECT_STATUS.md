@@ -1,26 +1,32 @@
-# Karanta V3 · Création des disciplines par l’équipe · QA · 21 décembre 2026
+# Karanta V3 · L2.10.2 · Correctifs intégrés et migration rejouée · 21 décembre 2026
 
-- Branche feat/karanta-direct-simple : création d’une discipline depuis l’espace équipe, pour professeur ou assistant actif. Administration conserve la création et le renommage. Nouvelle discipline présélectionnée dans le formulaire de cours classique du professeur après création. Noms français/arabe acceptés.
-- Réutilisation de la table subjects, du RPC qa28_admin et du journal d’activité. Extension de la permission de création uniquement, aucun élargissement des droits de publication, renommage ou gestion des utilisateurs pour les assistants. Doublons contrôlés par nom normalisé et organisation, avec verrou transactionnel.
-- Recette transactionnelle QA : assistant et professeur peuvent créer, création d'un livre dans une nouvelle discipline, refus du renommage assistant et du doublon, accès refusé aux élèves et parents, journal confirmé. SQL QA dans ops/qa/discipline_staff.sql, test qa/discipline_staff.sql. Aucune modification de la production.
-- Tafsir du Coran préparé en QA pour les futurs enseignements de Ramadan ; aucun contenu religieux ajouté.
+**La branche intégrée passe la recette locale. Production inchangée, aucun commit ni push, bascule soumise à décision séparée.**
+- Périmètre : correctif_interface.patch appliqué et complété (titre « Connexion QA », FAQ, nom de l'application installée, rubrique Révision sans contenu masquée). Les deux correctifs SQL sont dans ops/l2102/migration_sequence.sh, séquence unique ; identifiants_front.sql donne les variables du site.
+- Tests sur une copie neuve de la sauvegarde : totaux conformes, 10 suites de droits PASS, 9 textes élève et 12 ressources professeur, 67 vidéos, liens de l'accueil V3 aux identifiants importés, refus entre familles et hors organisation, « Lettres » et « L'eau pure » corrigés, « L'intention » restée archivée.
+- E-mails de report vérifiés dans Mailpit avec la vraie fonction d'envoi : avis, rappel au nouvel horaire, annulation, sans doublon ni lien de salle.
+- Retour à 0e21005 puis reprise de la V3 : écritures V3 identiques. Limite : un lien de direct ressaisi dans l'ancien site devient visible des mineurs et leur est envoyé par e-mail. Procédure dans ops/l2102/RETOUR_ARRIERE.md.
+- Non testés : SMTP réel, Brevo réel, APP_URL de production, tâches planifiées, téléphone physique, écoute Majliss, paiement. Liste et critères : ops/l2102/RECETTE_FINALE.md.
+- Prochaine action : relire et committer la branche, puis décider de la bascule avec une sauvegarde fraîche.
 
-# Karanta V3 · Cours classiques et directs hebdomadaires · QA · 21 décembre 2026
+# Karanta V3 · L2.10.2 · Recette finale locale et retour arrière · 21 décembre 2026 (étape précédente)
 
-- Branche feat/karanta-direct-simple. Création de classe corrigée, y compris pour les anciennes prévisualisations QA qui transmettent une chaîne vide comme identifiant (22P02). Choix classique ou direct dans Équipe et Classes.
-- Sur Karanta QA uniquement, deux migrations versionnées dans ops/qa. La séance peut être unique ou répétée pendant 2 à 52 semaines. La salle Zoom ou Meet est créée chez le fournisseur. Coller son invitation une fois. Le lien Karanta reste identique pour la série et passe par le contrôle existant de l’inscription, de l’âge et du créneau. Report et arrêt individuels ou à partir d’une date. L’agenda .ics est un import ponctuel.
-- Vérifié en transactions annulées sur QA avec les comptes fictifs. Création de classe et brouillon classique, 24 mercredis à 18 h à Paris avec changement d’heure, refus du conflit, modification et arrêt groupés, refus élève. File e-mail de 12 dates vérifiée, une invitation par destinataire sans lien de salle. Tests dans qa/weekly_*.sql et qa/weekly_links.mjs.
-- Pas de vrai courriel en QA. Le modèle d’envoi a été adapté dans le dépôt. Fonction d’envoi et tâche périodique absentes de QA. Avant déploiement, réconcilier les correctifs locaux du Mac, notamment le report e-mail, valider APP_URL et vérifier les destinataires et retraits d’inscription en bac à sable. Ne pas rejouer le SQL QA sur la production. Aucune modification en production.
-- Reste à valider sur téléphone et avec de vrais liens fournisseur. Aucun accès OAuth. Interface arabe limitée au formulaire de direct. Le dépôt de ressources par les assistants reste séparé.
+**Candidat V3 tel quel : NON. Avec les trois correctifs joints : OUI en local. Production inchangée, bascule soumise à décision séparée.**
+- Retour arrière testé : l'ancienne interface (0e21005, déploiement en service) fonctionne sur la base migrée après retour_interface.sql, sans perdre les écritures V3. Reprise de la V3 testée. Voir ops/l2102/RETOUR_ARRIERE.md.
+- Trois défauts trouvés, correctifs testés : textes de classe masqués (correctif_textes_classe.sql), liens Nahou/Tajwid morts et mentions QA (correctif_interface.patch, non appliqué au code), direct reporté sans e-mail (correctif_report_email.sql).
+- PASS : 67 vidéos en visiteur, suivi, Auth avec Mailpit, 10 suites de droits, professeur sans pouvoir sur Nahou/Tajwid, quiz historiques, Storage, ordinateur et mobile. Détail et éléments non testés : ops/l2102/RECETTE_FINALE.md.
+- Ordre imposé : migrer, relire les identifiants importés, puis construire le site. Ils changent à chaque import.
+- Prochaine action : intégrer les trois correctifs, puis décider de la bascule avec sauvegarde fraîche, essai SMTP réel et essai sur téléphone.
 
-# Karanta V3 · Premier formulaire de direct simplifié · 21 décembre 2026
+# Karanta V3 · L2.10.2 · Restauration réelle et recette locale · 21 décembre 2026
 
-Branche dédiée feat/karanta-direct-simple. Programme de la tranche dans ops/KARANTA_COURS_SIMPLES.md.
-
-- Le planning existant propose Zoom et Google Meet, un accès au fournisseur, le collage d’une invitation WhatsApp pour extraire l’URL, et un formulaire par séance en français ou arabe simple, RTL et texte agrandi. Le bouton d’ouverture du direct reprend les contrôles serveur existants. Un report ne peut pas écraser la salle en laissant son champ vide.
-- Le fichier agenda .ics renvoie à la page des classes Karanta et ne contient pas l’URL de visioconférence. Import ponctuel.
-- Tests ciblés sur l’extraction Zoom/Meet et le refus des faux domaines. Aucun changement de base ni de production. Vérification navigateur avec le compte professeur QA encore requise.
-- Reste à intégrer : séries récurrentes et agenda abonné ou mis à jour, espace équipe intégralement bilingue, création d’une séance avec fichiers et liens en un seul écran. Préserver les travaux locaux de la bascule et les droits des mineurs.
+**Restauration vérifiée et migration rejouée sur copie locale. Production inchangée, bascule soumise à décision séparée.**
+- Sauvegarde du 21/12/2026 restaurée sans Docker (Supabase CLI native, PG 17.12, 127.0.0.1) par ops/l2102/restore_native.sh : supabase_admin, base neuve détenue par postgres, transaction unique, arrêt à la première erreur. 120 tables et 3 465 lignes identiques à l'archive. 2 037 objets, 1 986 identiques ; les 51 écarts sont des droits de fonctions d'extensions, détenues par supabase_admin au lieu de postgres.
+- 19 entrées exclues : pg_cron et schéma cron, dont 2 tâches planifiées. Les 2 secrets Vault sont présents mais indéchiffrables hors du projet d'origine. Ils servent aux notifications de direct : à recréer lors d'une reprise réelle.
+- Migration exécutée sous postgres (pas en superutilisateur) et validée sur la copie : 11 RPC invoker, 23 tables privées RLS sans droit web, 67 vidéos (57+5+5), professeur unique affecté à la classe unique avec publication. Historique intact : seule la ligne de la classe est modifiée.
+- PASS sur la copie, transactions annulées (rehearse_native.py) : isolation familles/organisations, permissions, study, l242, l242_access, l26, l28, l282, l29, l291. Suite d'isolation éprouvée par failles volontaires. l26 utilise un quiz rendu éligible pour le test.
+- Non exécuté : l25 (aucun enregistrement Majliss en production) et l27 (fixtures audio). Connexion réelle, SMTP, Storage, Edge Functions, front et retour arrière non testés.
+- Constats : la portée du professeur couvre Al-Akhdari et la lecture arabe, pas Nahou ni Tajwid. Aucun quiz enregistré pour les exercices V3. La politique historique lesson_notes_insert_own compare lesson.organization_id à lui-même ; kv3_note_org corrige ce défaut.
+- Prochaine action : décision de mise en production, précédée d'une sauvegarde fraîche et d'un retour arrière préparé.
 
 # Karanta V3 · L2.10.2 · Tranche 2 · 20 décembre 2026
 
@@ -150,10 +156,19 @@ PASS TypeScript ciblé et Chromium local avec réponses simulées pour les inter
 ## Suite
 
 Revue renforcée des permissions transverses avant pilote et L3 abonnements, ressources Premium et Stripe en mode test. Le lecteur public V3 reste filtré sur les ressources gratuites. La découverte et la lecture intégrales du catalogue payant seront traitées avec L3. Aucun déploiement en production.
- 
+
+
+
 ## L2.10.3 — Présentation publique, Tafsir (21 décembre 2026)
 - QA : import transactionnel de 135 épisodes de Tafsir du Coran (El Hadj Dalo Sylla Karamba Diaby), 5 chapitres par plages, 135 leçons/séances/ressources, 202 vidéos gratuites visibles du rôle anonyme. Ordre source préservé. Lecture effective des 135 liens à vérifier individuellement.
 - Interface : retrait des mentions internes, 4 cartes vidéo sur la landing, retrait du doublon fictif Tafsir, nom PWA public, accueil racine et indexation activés seulement dans le build production autorisé.
 - Script additif `ops/release/tafsir_import.sql` avec cible explicite : QA vérifiée ; exécution production après migration V3 seulement. Refus des collisions, pas de suppression. Source CSV conservée.
 - Production non modifiée : correctifs/rollback validés localement sur le Mac (Claude Code) non présents dans GitHub ; les réconcilier avec la branche des cours directs et disciplines, effectuer une nouvelle sauvegarde restaurée puis recette de la version complète. Pas de suppression de base ni de bascule avant ces contrôles.
 - Configuration à la bascule : identifiants des livres issus du véritable import (dont VITE_KARANTA_TAFSIR_ID), APP_URL et Auth redirect, domaine officiel, SMTP, contrôle des droits et préservation de l'ancienne interface.
+
+
+## L2.10.4 — Consolidation du candidat public
+- Commit Claude Code 5ec34ff697f43b2c65ea3813e94204ba53b4fbd4 reçu. Fusion manuelle avec la branche des cours simples et du Tafsir, sans toucher main.
+- Extensions de migration production : discipline staff, séries de directs, notifications récurrentes et Tafsir. Les variantes production utilisent les fonctions et tables privées kv3, avec garde d'organisation et empreintes des fonctions attendues. La file d'e-mails récurrente remplace le correctif simple de report (statut rescheduled conservé).
+- Rejeu natif obligatoire sur sauvegarde fraîche ; contrôle étendu à 202 vidéos, création de discipline et classe, planification/report/annulation de trois directs et vérification de l'absence de lien public. Les tests de droits sur la copie doivent être rejoués. Aucun résultat de cette nouvelle recette n'est revendiqué avant son exécution.
+- La mise en service exigera également le déploiement de la fonction send-live-notifications actualisée, APP_URL, paramètres Auth, identifiants front relus après migration, et essai réel d'e-mail. Ne pas supprimer QA ni les anciennes bases.

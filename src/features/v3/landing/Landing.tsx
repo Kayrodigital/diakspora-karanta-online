@@ -744,7 +744,7 @@ export function Landing() {
                   />
                 </div>
                 <figcaption>
-                  Aperçu de la maquette V3 · Exemple de séance
+                  Aperçu illustré · Exemple de séance
                 </figcaption>
               </figure>
             </div>

@@ -38,6 +38,7 @@ do $$begin
 end$$;
 SQL
  for service in study invitation feedback services; do cat "$base/${service}_candidate.sql"; printf '\n'; done
+ for correctif in textes_classe report_email; do cat "$base/correctif_${correctif}.sql"; printf '\n'; done
  echo "SET LOCAL karanta.release_stage='draft_import_confirmed';"
  cat "$base/../l2101/catalogue_drafts_candidate.sql"
  echo "SET LOCAL karanta.release_stage='publish_catalogue_confirmed';"

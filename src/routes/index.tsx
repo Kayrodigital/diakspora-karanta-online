@@ -23,6 +23,8 @@ export const Route = createFileRoute("/")({
   beforeLoad: () => {
     if (import.meta.env.VITE_KARANTA_V3_RELEASE === "production" &&
         import.meta.env.VITE_VERCEL_ENV === "production" &&
+        import.meta.env.VITE_SUPABASE_URL === "https://tcbxscwgorxixlwyiico.supabase.co" &&
+        /^sb_publishable_[A-Za-z0-9_-]+$/.test(import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? "") &&
         (typeof window === "undefined" || window.location.hostname === "karanta.diakspora.com")) {
       throw redirect({ to: "/presentation" });
     }

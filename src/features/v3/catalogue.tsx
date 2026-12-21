@@ -1,3 +1,5 @@
+import { Link } from "@tanstack/react-router";
+import { live } from "./platform/releaseGuard";
 import { LearningSession, sequence } from "./LearningSession";
 import { nahou, akhdari, tajwid } from "./platform/books";
 import {
@@ -281,7 +283,15 @@ export function Catalogue({
                 {b.chapters.length === 0 && (
                   <p>Les chapitres ne sont pas encore disponibles.</p>
                 )}
-                {b.chapters.map((c, i) => (
+                {live && !sequence(b).length && (
+                  <>
+                    <p>Ce cours, ses textes et ses quiz se suivent dans l’espace élève de la classe.</p>
+                    <Link className="btn full" to="/auth" search={{ portal: "family" }}>
+                      Ouvrir l’espace élève
+                    </Link>
+                  </>
+                )}
+                {(live && !sequence(b).length ? [] : b.chapters).map((c, i) => (
                   <details
                     key={c.id}
                     open={i === 0}
@@ -427,7 +437,7 @@ export function Catalogue({
                       to={"cours/" + b.id}
                       title={b.title}
                       tag={d.name}
-                      detail={
+                      detail={live && !n ? "Réservé aux élèves de la classe" :
                         n +
                         " séance" +
                         (n === 1 ? "" : "s") +

@@ -1,4 +1,4 @@
-import { nahou, akhdari, tajwid } from "./platform/books";
+import { nahou, akhdari, tajwid, bookScreen } from "./platform/books";
 import { ArrowRight, BookOpen, ChevronRight, Play } from "lucide-react";
 import { books, labels } from "./domain/lesson";
 import { Row } from "./ui/Elements";
@@ -73,7 +73,7 @@ export function Home() {
             glyph="ت"
             title="Je veux améliorer ma récitation"
             sub="Tajwid"
-            to={"cours/" + tajwid}
+            to={bookScreen(tajwid)}
           />
         </div>
         <div className="more">
@@ -85,7 +85,7 @@ export function Home() {
                 key={t}
                 title={t}
                 sub={labels[i] + (i < 2 ? " · Gratuit" : " · À venir")}
-                to={i < 2 ? "cours/" + [nahou, akhdari][i] : "livre2"}
+                to={i < 2 ? bookScreen([nahou, akhdari][i]) : "livre2"}
               />
             ))}
           </div>

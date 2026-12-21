@@ -6,7 +6,7 @@ import "./feedback.css";
 const categories = {
   connexion: "Connexion et compte",
   cours: "Cours et vidéos",
-  progression: "Exercices et progression",
+  progression: "Suivi et progression",
   classe: "Classes",
   majliss: "Majliss",
   navigation: "Navigation et design",

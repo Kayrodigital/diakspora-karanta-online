@@ -116,7 +116,7 @@ export function Other({ page }: { page: string }) {
   return (
     <Simple title={title} img={img}>
       <p>{desc}</p>
-      <p>Ce parcours sera proposé dans une prochaine version de la maquette.</p>
+      <p>Cette rubrique n’est pas encore ouverte.</p>
       <Row title="Retour au catalogue" to="apprendre" />
       <Row title="Essayer la séance disponible" to="seance" />
     </Simple>
