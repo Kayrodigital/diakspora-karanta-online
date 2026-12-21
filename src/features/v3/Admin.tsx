@@ -335,7 +335,7 @@ function Catalog({
   return (
     <>
       <details className="desk">
-        <summary>Disciplines et nouveaux livres</summary>
+        <summary>Ajouter ou renommer une discipline · nouveaux livres</summary>
         <form
           onSubmit={async (e) => {
             e.preventDefault();
@@ -357,7 +357,7 @@ function Catalog({
           </label>
           <label>
             Nom
-            <input name="title" required minLength={2} maxLength={120} />
+            <input name="title" dir="auto" required minLength={2} maxLength={120} />
           </label>
           <button className="btn soft">Enregistrer en QA</button>
         </form>

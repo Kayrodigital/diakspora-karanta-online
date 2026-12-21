@@ -69,6 +69,7 @@ function Editor({work,b,act}:{work:Workspace,b:BookDraft,act:Action}){
 }
 export function Team(){
  const [classic,openClassic]=useState(false)
+ const [discipline,chooseDiscipline]=useState("")
  useEffect(()=>{if(location.hash==="#classique")openClassic(true)},[])
  const [admin,manage]=useState(false)
  const navigate=useNavigate(),cache=useQueryClient()
@@ -93,16 +94,17 @@ export function Team(){
  let saved=false
  try{
  if(op!=="list"){
- const result=await teamCall<{id?:string}>(op,{book:b?.id,rev:b?.rev,stage:b?.stage,...payload})
+ const result=op==="subject" ? await adminCall<{id?:string}>("subject",{title:payload.title}) : await teamCall<{id?:string}>(op,{book:b?.id,rev:b?.rev,stage:b?.stage,...payload})
  saved=true
  if(op==="create"&&result.id)select(result.id)
- if(op==="publish")void cache.invalidateQueries({queryKey:["v3","public"]})
+ if(op==="subject"&&result.id){chooseDiscipline(result.id);if(work?.role==="teacher"){show(0);openClassic(true)}}
+ if(op==="publish"||op==="subject")void cache.invalidateQueries({queryKey:["v3","public"]})
  }
  set(await teamCall())
- notify(op==="reply"?"Réponse envoyée":op==="validate"?"Séance validée":op==="list"?"Tableau actualisé":op==="publish"?"Version publiée en QA":"Modification enregistrée")
+ notify(op==="subject"?"Discipline ajoutée. Elle est disponible pour vos cours.":op==="reply"?"Réponse envoyée":op==="validate"?"Séance validée":op==="list"?"Tableau actualisé":op==="publish"?"Version publiée en QA":"Modification enregistrée")
  return true
  }catch(e){const detail=e instanceof Error?e.message:""
- fail(saved?"Enregistrement confirmé. Actualisez le tableau.":/^(Version |Ajoutez |Précisez |Dépôt |Retrait |Action |Professeur |Fichier |Séance |Titre |Validation |Conversation )/.test(detail)?detail:"Opération impossible. Actualisez le tableau et vérifiez votre connexion.")
+ fail(saved?"Enregistrement confirmé. Actualisez le tableau.":/^(Discipline|Version |Ajoutez |Précisez |Dépôt |Retrait |Action |Professeur |Fichier |Séance |Titre |Validation |Conversation )/.test(detail)?detail:"Opération impossible. Actualisez le tableau et vérifiez votre connexion.")
  return saved
  }finally{lock(false)}
  }
@@ -121,7 +123,8 @@ export function Team(){
  <fieldset disabled={busy}>
  {b?<Editor key={b.id} work={work} b={b} act={act}/>:<>
  {teacher&&<CourseChoice mode="classic" open={()=>{show(0);openClassic(true)}}/>}
- {teacher&&tab===0&&classic&&<ClassicCreation work={work} act={act}/>}
+ {tab===0&&<DisciplineCreation work={work} act={act}/>}
+ {teacher&&tab===0&&classic&&<ClassicCreation work={work} act={act} discipline={discipline} choose={chooseDiscipline}/>}
  {teacher&&<TeacherQueue/>}
  {teacher&&<Overview teacher reviews={work.checks.length+work.books.filter(b=>b.stage==="review").length}/>}
  {teacher&&<div className="teamTabs">{[["Cours",work.books.length],["Questions",work.questions.filter(q=>!q.items?.at(-1)?.staff).length],["À valider",work.checks.length]].map(([label,n],i)=><button key={label} aria-pressed={tab===i} onClick={()=>{show(i);notify("");fail("")}}>{i===0?<BookOpen/>:i===1?<MessagesSquare/>:<ClipboardCheck/>}{label} · {n}</button>)}</div>}
@@ -141,9 +144,23 @@ export function Team(){
  </div></div>
 }
 
-function ClassicCreation({work,act}:{work:Workspace,act:Action}){return <section className="desk"><h3>Cours classique</h3><form onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);void act("create",{title:f.get("title"),subject:f.get("subject"),share:f.has("share")})}}>
- <label>Discipline<select name="subject" required defaultValue=""><option value="" disabled>Choisir la discipline</option>{work.subjects.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
+function ClassicCreation({work,act,discipline,choose}:{work:Workspace,act:Action,discipline:string,choose:(id:string)=>void}){return <section className="desk"><h3>Cours classique</h3><form onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);void act("create",{title:f.get("title"),subject:f.get("subject"),share:f.has("share")})}}>
+ <label>Discipline<select name="subject" required value={discipline} onChange={e=>choose(e.target.value)}><option value="" disabled>Choisir la discipline</option>{work.subjects.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
  <label>Livre ou méthode<input name="title" required minLength={2} maxLength={145}/></label>
  <label className="check"><input type="checkbox" name="share"/>Attribuer ce cours aux assistants actifs de la classe pilote</label>
  <button className="btn full">Créer le brouillon</button>
  </form></section>}
+
+function DisciplineCreation({work,act}:{work:Workspace,act:Action}){
+ return <details className="desk">
+ <summary>＋ Ajouter une discipline</summary>
+ <p>Disciplines disponibles : {work.subjects?.map(s=>s.name).join(" · ") || "Aucune"}</p>
+ <form onSubmit={async e=>{
+  e.preventDefault();const form=e.currentTarget;
+  const title=String(new FormData(form).get("title")||"").trim();
+  if(await act("subject",{title})){form.reset();form.closest("details")?.removeAttribute("open")}
+ }}>
+ <label>Nom de la discipline / اسم المادة<input name="title" dir="auto" required minLength={2} maxLength={120} placeholder="Ex. Tafsir du Coran, Hadiths"/></label>
+ <button className="btn full">Ajouter la discipline</button>
+ </form></details>
+}

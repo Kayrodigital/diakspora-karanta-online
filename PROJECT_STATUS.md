@@ -1,3 +1,10 @@
+# Karanta V3 · Création des disciplines par l’équipe · QA · 21 décembre 2026
+
+- Branche feat/karanta-direct-simple : création d’une discipline depuis l’espace équipe, pour professeur ou assistant actif. Administration conserve la création et le renommage. Nouvelle discipline présélectionnée dans le formulaire de cours classique du professeur après création. Noms français/arabe acceptés.
+- Réutilisation de la table subjects, du RPC qa28_admin et du journal d’activité. Extension de la permission de création uniquement, aucun élargissement des droits de publication, renommage ou gestion des utilisateurs pour les assistants. Doublons contrôlés par nom normalisé et organisation, avec verrou transactionnel.
+- Recette transactionnelle QA : assistant et professeur peuvent créer, création d'un livre dans une nouvelle discipline, refus du renommage assistant et du doublon, accès refusé aux élèves et parents, journal confirmé. SQL QA dans ops/qa/discipline_staff.sql, test qa/discipline_staff.sql. Aucune modification de la production.
+- Tafsir du Coran préparé en QA pour les futurs enseignements de Ramadan ; aucun contenu religieux ajouté.
+
 # Karanta V3 · Cours classiques et directs hebdomadaires · QA · 21 décembre 2026
 
 - Branche feat/karanta-direct-simple. Création de classe corrigée, y compris pour les anciennes prévisualisations QA qui transmettent une chaîne vide comme identifiant (22P02). Choix classique ou direct dans Équipe et Classes.
@@ -143,4 +150,3 @@ PASS TypeScript ciblé et Chromium local avec réponses simulées pour les inter
 ## Suite
 
 Revue renforcée des permissions transverses avant pilote et L3 abonnements, ressources Premium et Stripe en mode test. Le lecteur public V3 reste filtré sur les ressources gratuites. La découverte et la lecture intégrales du catalogue payant seront traitées avec L3. Aucun déploiement en production.
-
