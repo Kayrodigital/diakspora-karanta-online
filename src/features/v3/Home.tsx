@@ -1,6 +1,5 @@
-import { nahou, akhdari, tajwid, bookScreen } from "./platform/books";
+import { nahou, akhdari, tajwid, tafsir, bookScreen } from "./platform/books";
 import { ArrowRight, BookOpen, ChevronRight, Play } from "lucide-react";
-import { books, labels } from "./domain/lesson";
 import { Row } from "./ui/Elements";
 import { V3Link } from "./ui/Link";
 export function Home() {
@@ -80,13 +79,13 @@ export function Home() {
           <div>
             <small className="label">Apprendre</small>
             <h2>Les cours à découvrir</h2>
-            {books.map((t, i) => (
-              <Row
-                key={t}
-                title={t}
-                sub={labels[i] + (i < 2 ? " · Gratuit" : " · À venir")}
-                to={i < 2 ? bookScreen([nahou, akhdari][i]) : "livre2"}
-              />
+            {[
+              ["Nahou Al-Wadih", "Grammaire arabe", nahou],
+              ["Mukhtasar Al-Akhdari", "Jurisprudence malikite", akhdari],
+              ["Hidayat Al-Mustafid", "Tajwid", tajwid],
+              ["Tafsir du Coran", "El Hadj Dalo Sylla Karamba Diaby", tafsir],
+            ].map(([title, label, id]) => (
+              <Row key={title} title={title} sub={label + " · Gratuit"} to={bookScreen(id)} />
             ))}
           </div>
           <div>
