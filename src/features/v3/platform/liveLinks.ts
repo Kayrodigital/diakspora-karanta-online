@@ -3,7 +3,7 @@ export const directId=(s:Occurrence)=>s.series || s.id;
 export function directUrl(s:Occurrence) {
   return new URL("/v3/classe#direct="+directId(s),window.location.origin).href;
 }
-export function upcomingSeries(lessons:Occurrence[],s:Occurrence,now:number) {
+export function upcomingSeries<T extends Occurrence>(lessons:T[],s:Occurrence,now:number) {
   return lessons.filter(x=>directId(x)===directId(s)&&["scheduled","rescheduled","live"].includes(x.status)&&Date.parse(x.end)>now)
     .sort((a,b)=>Date.parse(a.start)-Date.parse(b.start));
 }

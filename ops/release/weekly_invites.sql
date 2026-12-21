@@ -63,6 +63,11 @@ begin
    select 1 from public.live_session_email_deliveries old join public.live_sessions other on other.id=old.live_session_id
    where other.recurrence_group_id=se.recurrence_group_id and other.cohort_id=se.cohort_id
      and old.recipient_email=lower(btrim(r.email)) and old.kind='invitation' and old.status<>'skipped'))
+ -- Un changement de série s'annonce une fois : sans cela, l'avis repart pour la séance suivante après chaque cours.
+ and not (se.kind='updated' and se.recurrence_group_id is not null and exists(
+   select 1 from public.live_session_email_deliveries old join public.live_sessions other on other.id=old.live_session_id
+   where other.recurrence_group_id=se.recurrence_group_id and other.cohort_id=se.cohort_id and old.scheduled_for=se.scheduled_for
+     and old.recipient_email=lower(btrim(r.email)) and old.kind='updated' and old.status<>'skipped'))
  and not (
   se.kind in ('reminder_24h','reminder_1h','cancelled') and exists (
    select 1 from public.live_session_email_deliveries previous where previous.live_session_id=se.id

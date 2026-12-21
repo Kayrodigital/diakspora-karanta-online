@@ -18,4 +18,12 @@ where g.id=s.cohort_id and (s.join_url is not null or s.replay_url is not null);
 alter table public.live_sessions enable trigger live_sessions_bump_notification_revision;
 alter table public.live_sessions enable trigger kv3_242_no_public_room;
 alter table public.live_sessions enable trigger kv3_282_guard;
+-- Les e-mails pointent de nouveau vers la classe V3.
+do $mail$
+declare d text:=pg_get_functiondef('public.claim_due_live_email_notifications(integer)'::regprocedure::oid);
+begin
+ if position($a$'/v3/classe#direct='||coalesce(s.recurrence_group_id,s.id)::text$a$ in d)>0 then return;end if;
+ if position($a$null::text /* retour : accueil du site */$a$ in d)=0 then raise exception 'File d''e-mails inattendue : reprise interrompue';end if;
+ execute replace(d,$a$null::text /* retour : accueil du site */$a$,$b$'/v3/classe#direct='||coalesce(s.recurrence_group_id,s.id)::text$b$);
+end$mail$;
 commit;

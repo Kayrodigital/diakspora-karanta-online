@@ -9,6 +9,14 @@ begin
     and md5(prosrc)='c876ebb3034c141f301696c04e1eaa80'
     and exists(select from public.organizations where id='390a6abd-8712-490c-8f8d-846165bf9f9f');
   body := replace(body, $a$g uuid:=(p->>'group')::uuid$a$, $b$g uuid:=nullif(p->>'group','')::uuid$b$);
+  -- Dater le report et l'annulation : la file d'e-mails regroupe une série par date de changement. Sans cela, un second changement isolé n'est pas annoncé.
+  if position($a$set status='cancelled',change_reason='Annulation du cours'$a$ in body)=0 or position($a$status='rescheduled',join_url=null,change_reason='Modification du planning'$a$ in body)=0 then raise exception 'Unexpected planning rule'; end if;
+  body := replace(body,$a$status='rescheduled',join_url=null,change_reason='Modification du planning'$a$,$b$status='rescheduled',updated_at=now(),join_url=null,change_reason='Modification du planning'$b$);
+  body := replace(body,$a$set status='cancelled',change_reason='Annulation du cours'$a$,$b$set status='cancelled',updated_at=now(),change_reason='Annulation du cours'$b$);
+  -- Production : les cours du professeur ont la portée « cohort ». Sans cela, aucune classe ne peut être créée.
+  -- private.can_teach_course reste exigé : seuls les cours déjà enseignés par le professeur sont admis, jamais « invite ».
+  if (length(body)-length(replace(body,$a$c.access_scope='organization' and private.can_teach_course(c.id)$a$,'')))/length($a$c.access_scope='organization' and private.can_teach_course(c.id)$a$)<>3 then raise exception 'Unexpected course rule'; end if;
+  body := replace(body,$a$c.access_scope='organization' and private.can_teach_course(c.id)$a$,$b$c.access_scope in ('organization','cohort') and private.can_teach_course(c.id)$b$);
   body := replace(body, $a$'task',x.task,$a$, $b$'task',x.task,'series',s.recurrence_group_id,'zone',s.timezone,$b$);
   body := replace(body,$a$make_interval(mins=>minutes),'Europe/Paris','scheduled'$a$,$b$make_interval(mins=>minutes),coalesce((select name from pg_catalog.pg_timezone_names where name=p->>'zone'),'Europe/Paris'),'scheduled'$b$);
   body := replace(body, $a$if op='join' then$a$, $b$

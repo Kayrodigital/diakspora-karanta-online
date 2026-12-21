@@ -172,3 +172,10 @@ Revue renforcée des permissions transverses avant pilote et L3 abonnements, res
 - Extensions de migration production : discipline staff, séries de directs, notifications récurrentes et Tafsir. Les variantes production utilisent les fonctions et tables privées kv3, avec garde d'organisation et empreintes des fonctions attendues. La file d'e-mails récurrente remplace le correctif simple de report (statut rescheduled conservé).
 - Rejeu natif obligatoire sur sauvegarde fraîche ; contrôle étendu à 202 vidéos, création de discipline et classe, planification/report/annulation de trois directs et vérification de l'absence de lien public. Les tests de droits sur la copie doivent être rejoués. Aucun résultat de cette nouvelle recette n'est revendiqué avant son exécution.
 - La mise en service exigera également le déploiement de la fonction send-live-notifications actualisée, APP_URL, paramètres Auth, identifiants front relus après migration, et essai réel d'e-mail. Ne pas supprimer QA ni les anciennes bases.
+
+## L2.10.5 — Recette locale du candidat public (21 décembre 2026)
+- Séquence complète rejouée sur la sauvegarde du 21/12/2026 à 00 h 07 UTC : données historiques conservées, 202 vidéos gratuites, 10 suites de droits PASS, retour puis reprise PASS. Rejeu sur une sauvegarde fraîche : **à faire**.
+- Défauts bloquants corrigés : création de classe impossible (portée des cours), avis « cours mis à jour » répété chaque semaine, second report ou seconde annulation d'une série non annoncés, e-mails vers une page absente après le retour.
+- Ordre de bascule : définir APP_URL et déployer send-live-notifications avant la migration. Sinon, les e-mails des directs contiennent un lien incomplet.
+- Erreur TypeScript de ShareLive.tsx corrigée : upcomingSeries conserve le type des séances.
+- Verdict : NO GO tant que la recette n'a pas été rejouée sur une sauvegarde fraîche. Non testés : SMTP et Brevo réels, tâches planifiées, téléphone physique.

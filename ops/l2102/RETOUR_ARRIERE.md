@@ -36,6 +36,8 @@ Entre les étapes 1 et 2, la V3 reste utilisable. Seule la protection des liens 
 - Les liens des directs planifiés dans la V3 ne sont pas recopiés : voir « Liens de direct ».
 - Restent en base mais ne s'affichent pas : reprise vidéo, devoirs oraux V3, avis bêta, notifications internes, favoris Majliss.
 - Nahou et Tajwid restent publiés. L'ancienne interface numérote mal leur première séance (« Cours 04 sur 5 »), car elle ignore l'ordre des chapitres. L'ordre en base est correct.
+- **Plus de 50 directs :** l'ancien espace professeur n'en charge que 50, en commençant par les plus lointains. Avec de longues séries, les prochains directs peuvent manquer dans sa liste. Aucune donnée n'est perdue.
+- Les e-mails des directs V3 renvoient à l'accueil du site, car la page `/v3/classe` n'existe pas dans l'ancien site. `reprise_interface.sql` rétablit le lien.
 - Supprimer la classe active ou une matière liée à un livre V3 est refusé par la base. L'archivage reste possible.
 
 ## Liens de direct après le retour
