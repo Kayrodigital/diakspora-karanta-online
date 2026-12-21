@@ -18,6 +18,9 @@ import {
   type Params,
   type Roll,
 } from "./platform/classes";
+import { CourseChoice } from "./CourseChoice";
+import { ShareLive } from "./ShareLive";
+import { directId, directTarget } from "./platform/liveLinks";
 import { LiveScheduleForm } from "./LiveScheduleForm";
 import { Listen, Voice } from "./Voice";
 import "./team.css";
@@ -282,13 +285,14 @@ function Session({
                     : "Lien de salle à venir."}
                 </p>
               )}
+              <ShareLive s={s} g={g} teacher={teacher} now={now}/>
               {start > now && (
                 <>
                   <button className="btn soft" onClick={() => calendar(s)}>
                     Ajouter au calendrier
                   </button>
                   <small>
-                    Rappel 15 minutes avant le cours. En cas de report,
+                    Import ponctuel avec rappel 15 minutes avant. En cas de report,
                     remplacez l’ancien événement.
                   </small>
                 </>
@@ -308,6 +312,11 @@ function Session({
           {editable && upcoming && (
             <>
               <LiveScheduleForm key={s.start} session={s} act={act} />
+              {s.series && start>now && <details>
+                <summary>Arrêter la série à partir de cette date</summary>
+                <p>Cette séance et toutes les suivantes seront annulées. Les séances passées sont conservées.</p>
+                <button className="btn soft" onClick={()=>run("stop_series")}>Confirmer l’arrêt de la série</button>
+              </details>}
               {now >= start && (
                 <button className="btn full" onClick={() => run("finish")}>
                   Clôturer le cours
@@ -449,6 +458,9 @@ export function Classes() {
     [now, tick] = useState(Date.now),
     [profile, choose] = useState<string>(),
     [guest, visit] = useState(false);
+  const [planner,plan]=useState(false);
+  const [focus,focusSeries]=useState("");
+  const groups=board?.groups.filter(x=>x.active)??[];
   const g = board?.groups.find((x) => x.id === id);
   useEffect(() => {
     let alive = true;
@@ -461,6 +473,7 @@ export function Classes() {
       }
     });
     async function load() {
+      const requested=directTarget(location.hash);
       const session = await authClient.auth.getSession();
       if (!alive) return;
       if (!session.data.session) {
@@ -482,6 +495,14 @@ export function Classes() {
       }
       const next = await classCall("list", { profile });
       if (alive) {
+        const saved=sessionStorage.getItem("karanta:pending-direct");
+        const direct=requested || (saved ? directTarget(saved) : undefined);
+        sessionStorage.removeItem("karanta:pending-direct");
+        if(direct){
+          const group=next.groups.find(x=>x.active&&x.lessons.some(s=>directId(s)===direct));
+          if(group){select(group.id);focusSeries(direct)}
+          else fail("Ce lien ne correspond à aucune classe active de ce profil. Vérifiez votre inscription ou changez de profil.");
+        } else if(location.hash==="#planifier"&&next.teacher)plan(true);
         choose(profile);
         set(next);
       }
@@ -507,7 +528,7 @@ export function Classes() {
     try {
       if (op !== "list") {
         const result = await classCall<{ id?: string; link?: string }>(op, {
-          group: id,
+          ...(id ? {group:id}:{}),
           profile,
           ...p,
         });
@@ -524,7 +545,13 @@ export function Classes() {
           return true;
         }
         saved = true;
+        if(op==="plan" && result.id){
+          select(String(p.group || id));
+          focusSeries((result as {series?:string}).series || result.id);
+          show(0);plan(false);window.scrollTo(0,0);
+        }
         if (op === "create" && result.id) {
+          plan(false);
           select(result.id);
           show(0);
         }
@@ -534,6 +561,9 @@ export function Classes() {
       notify(
         op === "list"
           ? "Planning actualisé"
+          : op==="plan" ? "Cours programmé. Copiez le lien ci-dessous pour votre classe."
+          : op==="stop_series" ? "La série est arrêtée à partir de cette date."
+          : op==="edit_series" ? "Les prochaines séances ont été modifiées."
           : op === "request"
             ? "Demande envoyée au professeur"
             : op === "reply"
@@ -550,11 +580,14 @@ export function Classes() {
           ? "Enregistrement confirmé. Actualisez le planning."
           : op === "request"
             ? "Vérifiez le code et vos inscriptions."
-            : /^(Ce professeur|Cette classe|Clôturez|Créneau|Lien |Audio |Correction |Action |Inscription |Classe |Élève |Report |Cours |Salle |Accès direct )/.test(
+            : /^(Ce professeur|Ce créneau|Nom de classe|Cette classe|Clôturez|Créneau|Lien |Audio |Correction |Action |Inscription |Classe |Élève |Report |Cours |Salle |Accès direct )/.test(
                   message,
                 )
               ? message
-              : "Opération impossible. Vérifiez les informations et actualisez le planning.",
+              : op==="create"?"Classe non créée. Vérifiez son nom et choisissez un cours qui vous est attribué."
+              : ["plan","edit_series","stop_series","schedule","reschedule"].includes(op)
+                ? "Planning non modifié. Vérifiez la classe, le lien et la disponibilité du créneau pour chaque date."
+                : "Action indisponible. Actualisez le planning ou vérifiez votre inscription.",
       );
       return saved;
     } finally {
@@ -574,6 +607,8 @@ export function Classes() {
     )
     .sort((a, b) => Date.parse(a.s.start) - Date.parse(b.s.start))[0];
   const enter = (key: string) => {
+    focusSeries("");plan(false);
+    if(location.hash)history.replaceState(history.state,"",location.pathname+location.search);
     select(key);
     show(0);
     fail("");
@@ -606,7 +641,10 @@ export function Classes() {
             <Link
               className="btn full"
               to="/v3/connexion"
-              onClick={() => sessionStorage.setItem("qa-return", "classe")}
+              onClick={() => {
+                if(directTarget(location.hash)) sessionStorage.setItem("karanta:pending-direct",location.hash);
+                sessionStorage.setItem("qa-return", "classe")
+              }}
             >
               Se connecter
             </Link>
@@ -639,7 +677,11 @@ export function Classes() {
                 </div>
                 {!g ? (
                   <>
-                    {near && (
+                    {board.teacher&&<>
+                      <CourseChoice mode="live" open={()=>plan(true)}/>
+                      {planner&&(groups.length?<LiveScheduleForm groups={groups} act={act}/>:<p>Créez d’abord votre classe ci-dessous. Vous pourrez ensuite y programmer le direct.</p>)}
+                    </>}
+                    {near && !planner && (
                       <button
                         className="desk bookBtn reminder24"
                         onClick={() => enter(near.c.id)}
@@ -650,7 +692,7 @@ export function Classes() {
                       </button>
                     )}
                     {board.teacher ? (
-                      <details className="desk">
+                      <details className="desk" open={planner&&!groups.length||undefined}>
                         <summary>Créer une classe privée</summary>
                         <form
                           onSubmit={(e) => {
@@ -752,7 +794,11 @@ export function Classes() {
                   </>
                 ) : (
                   <>
-                    <section className="desk">
+                    {focus&&tab===0&&<>
+                      <button className="btn soft" onClick={()=>enter(g.id)}>Voir tout le planning de la classe</button>
+                      {!g.lessons.some(x=>directId(x)===focus&&Date.parse(x.end)>now&&["scheduled","rescheduled","live"].includes(x.status))&&<p role="status">Il n’y a plus de séance prévue pour ce lien.</p>}
+                    </>}
+                    {!focus&&<section className="desk">
                       <small className="label">Cours associés</small>
                       <p>
                         {g.courses.map((course) => course.name).join(" · ") ||
@@ -795,7 +841,7 @@ export function Classes() {
                             <button className="btn soft">Associer</button>
                           </form>
                         )}
-                    </section>
+                    </section>}
                     <div className="teamTabs">
                       {(board.teacher
                         ? ["Planning", "Élèves", "Suivi"]
@@ -819,13 +865,13 @@ export function Classes() {
                     </div>
                     {tab === 0 ? (
                       <>
-                        {board.teacher && g.active && <LiveScheduleForm act={act} />}
+                        {board.teacher && g.active && !focus && <LiveScheduleForm act={act} />}
                         {!g.lessons.length && (
                           <p className="desk">
                             Aucun cours programmé dans cette classe.
                           </p>
                         )}
-                        {[...g.lessons]
+                        {g.lessons.filter(s=>!focus||directId(s)===focus)
                           .sort((a, b) => {
                             const future = (s: Meeting) =>
                               Date.parse(s.end) > now &&

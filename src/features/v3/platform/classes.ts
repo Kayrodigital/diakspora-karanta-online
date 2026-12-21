@@ -1,3 +1,4 @@
+import { calendarData } from "./liveLinks";
 import { authClient } from "./client";
 export type Learner = { id: string; name: string };
 export type Attempt = {
@@ -13,6 +14,8 @@ export type Roll = {
   work: Attempt[];
 };
 export type Meeting = {
+  series?: string | null;
+  zone?: string;
   id: string;
   title: string;
   start: string;
@@ -63,30 +66,8 @@ export function localInput(value: string) {
     .toISOString()
     .slice(0, 16);
 }
-export function calendar(s: Meeting) {
-  const stamp = (date: string) =>
-    new Date(date).toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
-  const title = s.title.replace(/[\r\n]/g, " ").replace(/[\\;,]/g, "\\$&");
-  const data = [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//Diakspora Karanta//Classes//FR",
-    "BEGIN:VEVENT",
-    "UID:" + s.id + "@karanta.qa",
-    "DTSTAMP:" + stamp(new Date().toISOString()),
-    "DTSTART:" + stamp(s.start),
-    "DTEND:" + stamp(s.end),
-    "SUMMARY:" + title,
-    "URL:" + new URL("/v3/classe", window.location.origin).href,
-    "BEGIN:VALARM",
-    "TRIGGER:-PT15M",
-    "ACTION:DISPLAY",
-    "DESCRIPTION:Cours Karanta dans 15 minutes",
-    "END:VALARM",
-    "END:VEVENT",
-    "END:VCALENDAR",
-    "",
-  ].join("\r\n");
+export function calendar(s: Meeting, lessons: Meeting[] = [s]) {
+  const data = calendarData(lessons);
   const a = document.createElement("a");
   a.href = URL.createObjectURL(
     new Blob([data], { type: "text/calendar;charset=utf-8" }),

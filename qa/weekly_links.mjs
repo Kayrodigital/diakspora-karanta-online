@@ -1,0 +1,16 @@
+import assert from "node:assert/strict";
+import { calendarData,directTarget,directUrl,upcomingSeries } from "../src/features/v3/platform/liveLinks.ts";
+globalThis.window={location:{origin:"https://karanta.example.test"}};
+const id="2ce93a53-b33d-4cfd-a7ba-91b08acd6b56";
+const runs=Array.from({length:12},(_,i)=>({id:String(i),series:id,status:"scheduled",start:new Date(Date.UTC(2027,0,6+i*7,17)).toISOString(),end:new Date(Date.UTC(2027,0,6+i*7,18)).toISOString(),title:"Cours,\nmercredi",link:"https://zoom.us/j/0000"}));
+assert.equal(directTarget(new URL(directUrl(runs[11])).hash),id);
+assert.equal(directTarget("#direct=https://zoom.us"),undefined);
+assert.equal(directUrl(runs[0]),directUrl(runs[11]));
+runs[1].status="cancelled";
+const next=upcomingSeries([...runs].reverse(),runs[0],Date.parse(runs[0].end));
+assert.equal(next[0].id,"2");
+const ics=calendarData(next);
+assert.equal(ics.match(/BEGIN:VEVENT/g).length,10);
+assert.ok(!ics.includes("zoom.us")&&!ics.includes("\nmercredi"));
+assert.ok(ics.includes(directUrl(runs[0])));
+console.log("PASS lien stable, filtrage des séances et calendrier sans URL externe");

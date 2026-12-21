@@ -1,3 +1,11 @@
+# Karanta V3 · Cours classiques et directs hebdomadaires · QA · 21 décembre 2026
+
+- Branche feat/karanta-direct-simple. Création de classe corrigée, y compris pour les anciennes prévisualisations QA qui transmettent une chaîne vide comme identifiant (22P02). Choix classique ou direct dans Équipe et Classes.
+- Sur Karanta QA uniquement, deux migrations versionnées dans ops/qa. La séance peut être unique ou répétée pendant 2 à 52 semaines. La salle Zoom ou Meet est créée chez le fournisseur. Coller son invitation une fois. Le lien Karanta reste identique pour la série et passe par le contrôle existant de l’inscription, de l’âge et du créneau. Report et arrêt individuels ou à partir d’une date. L’agenda .ics est un import ponctuel.
+- Vérifié en transactions annulées sur QA avec les comptes fictifs. Création de classe et brouillon classique, 24 mercredis à 18 h à Paris avec changement d’heure, refus du conflit, modification et arrêt groupés, refus élève. File e-mail de 12 dates vérifiée, une invitation par destinataire sans lien de salle. Tests dans qa/weekly_*.sql et qa/weekly_links.mjs.
+- Pas de vrai courriel en QA. Le modèle d’envoi a été adapté dans le dépôt. Fonction d’envoi et tâche périodique absentes de QA. Avant déploiement, réconcilier les correctifs locaux du Mac, notamment le report e-mail, valider APP_URL et vérifier les destinataires et retraits d’inscription en bac à sable. Ne pas rejouer le SQL QA sur la production. Aucune modification en production.
+- Reste à valider sur téléphone et avec de vrais liens fournisseur. Aucun accès OAuth. Interface arabe limitée au formulaire de direct. Le dépôt de ressources par les assistants reste séparé.
+
 # Karanta V3 · Premier formulaire de direct simplifié · 21 décembre 2026
 
 Branche dédiée feat/karanta-direct-simple. Programme de la tranche dans ops/KARANTA_COURS_SIMPLES.md.

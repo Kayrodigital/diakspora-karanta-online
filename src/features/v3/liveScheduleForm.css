@@ -9,3 +9,14 @@
 .karanta-live-form :is(button, a, input, select) {
   min-height: 44px;
 }
+.kv3 .team .course-choice > div {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.kv3 .team .course-choice :is(button,a) {display:grid;justify-items:start;gap:6px;border:1px solid #aac2b9;border-radius:14px;background:#edf5ee;color:var(--deep);text-decoration:none;padding:17px;text-align:start;line-height:1.45}
+.kv3 .team .course-choice :is(button,a):last-child {background:#0b3e31;color:white}
+.kv3 .team .course-choice :is(button,a):hover {box-shadow:0 0 0 2px #c09952}
+.kv3 .team .course-choice strong{font-size:19px}
+.kv3 .team .course-choice span{font-size:15px}
+.kv3 .team .karanta-live-form[lang="ar"] {text-align:right}
+.kv3 .team .karanta-live-form[lang="ar"] :is(button,label,input,select,textarea,summary,p){font-size:20px;line-height:1.6}
+.kv3 .team .series-share{border-block:1px solid var(--line);margin:16px 0;padding:12px 0}
+.kv3 .team .series-share textarea{font-size:15px}
+.kv3 .team .karanta-live-form [role=alert]{color:#963d19}

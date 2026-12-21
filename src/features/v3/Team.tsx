@@ -1,10 +1,11 @@
+import {CourseChoice} from "./CourseChoice"
 import {Overview} from "./Beta"
 import {adminCall} from "./platform/admin"
 import {Admin,TeacherQueue} from "./Admin"
 import {useEffect,useState} from "react"
 import {Link,useNavigate} from "@tanstack/react-router"
 import {useQueryClient} from "@tanstack/react-query"
-import {ArrowUp,ArrowDown,BookOpen,MessagesSquare,ClipboardCheck,ArrowLeft,RefreshCw,Plus} from "lucide-react"
+import {ArrowUp,ArrowDown,BookOpen,MessagesSquare,ClipboardCheck,ArrowLeft,RefreshCw} from "lucide-react"
 import {teamCall,stages,type Action,type Workspace,type BookDraft,type Params,type Unit} from "./platform/team"
 import {authClient} from "./platform/client"
 import {CourseFile} from "./CourseFile"
@@ -67,6 +68,8 @@ function Editor({work,b,act}:{work:Workspace,b:BookDraft,act:Action}){
  </>
 }
 export function Team(){
+ const [classic,openClassic]=useState(false)
+ useEffect(()=>{if(location.hash==="#classique")openClassic(true)},[])
  const [admin,manage]=useState(false)
  const navigate=useNavigate(),cache=useQueryClient()
  const [work,set]=useState<Workspace>(),[selected,select]=useState(""),[tab,show]=useState(0),[busy,lock]=useState(false),[error,fail]=useState(""),[msg,notify]=useState("")
@@ -117,16 +120,13 @@ export function Team(){
  <div role="status" className="teamStatus">{busy?"Enregistrement…":msg}</div>
  <fieldset disabled={busy}>
  {b?<Editor key={b.id} work={work} b={b} act={act}/>:<>
+ {teacher&&<CourseChoice mode="classic" open={()=>{show(0);openClassic(true)}}/>}
+ {teacher&&tab===0&&classic&&<ClassicCreation work={work} act={act}/>}
  {teacher&&<TeacherQueue/>}
  {teacher&&<Overview teacher reviews={work.checks.length+work.books.filter(b=>b.stage==="review").length}/>}
  {teacher&&<div className="teamTabs">{[["Cours",work.books.length],["Questions",work.questions.filter(q=>!q.items?.at(-1)?.staff).length],["À valider",work.checks.length]].map(([label,n],i)=><button key={label} aria-pressed={tab===i} onClick={()=>{show(i);notify("");fail("")}}>{i===0?<BookOpen/>:i===1?<MessagesSquare/>:<ClipboardCheck/>}{label} · {n}</button>)}</div>}
  {tab===0&&<>
- {teacher&&<details className="desk"><summary><Plus/> Créer un cours</summary><form onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);void act("create",{title:f.get("title"),subject:f.get("subject"),share:f.has("share")})}}>
- <label>Discipline<select name="subject" required defaultValue=""><option value="" disabled>Choisir la discipline</option>{work.subjects.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
- <label>Livre ou méthode<input name="title" required minLength={2} maxLength={145}/></label>
- <label className="check"><input type="checkbox" name="share"/>Attribuer ce cours aux assistants actifs de la classe pilote</label>
- <button className="btn full">Créer le brouillon</button>
- </form></details>}
+
  {work.books.map(x=><button key={x.id} className="desk bookBtn" onClick={()=>{select(x.id);notify("");window.scrollTo(0,0)}}>
  <small className="label">{stages[x.stage]} · V{x.rev}</small>
  <h3>{x.title}</h3><span>{x.items.length} séance{x.items.length!==1?"s":""} · Ouvrir le cours →</span></button>)}</>}
@@ -141,3 +141,9 @@ export function Team(){
  </div></div>
 }
 
+function ClassicCreation({work,act}:{work:Workspace,act:Action}){return <section className="desk"><h3>Cours classique</h3><form onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);void act("create",{title:f.get("title"),subject:f.get("subject"),share:f.has("share")})}}>
+ <label>Discipline<select name="subject" required defaultValue=""><option value="" disabled>Choisir la discipline</option>{work.subjects.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
+ <label>Livre ou méthode<input name="title" required minLength={2} maxLength={145}/></label>
+ <label className="check"><input type="checkbox" name="share"/>Attribuer ce cours aux assistants actifs de la classe pilote</label>
+ <button className="btn full">Créer le brouillon</button>
+ </form></section>}

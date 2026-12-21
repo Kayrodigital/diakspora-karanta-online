@@ -89,11 +89,12 @@ function emailContent(notification: Notification, appUrl: string) {
   const firstName = notification.recipient_name?.trim() || "cher élève";
   const date = formatDate(notification);
   const provider = providerLabels[notification.provider] ?? notification.provider;
+  const coursePath = notification.join_url?.match(/^\/v3\/classe#direct=[a-f0-9-]{36}$/)?.[0];
   const targetUrl =
     notification.kind === "replay"
       ? (notification.replay_url ?? appUrl)
-      : (notification.join_url ?? appUrl);
-  const buttonLabel = notification.kind === "replay" ? "Voir le replay" : "Accéder au cours";
+      : coursePath ? new URL(coursePath, appUrl).href : (notification.join_url ?? appUrl);
+  const buttonLabel = notification.kind === "replay" ? "Voir le replay" : coursePath ? "Ouvrir mon cours Karanta" : "Accéder au cours";
   const showButton = notification.kind !== "cancelled";
   const context = [notification.course_title, notification.cohort_name].filter(Boolean).join(" · ");
 
@@ -105,6 +106,7 @@ function emailContent(notification: Notification, appUrl: string) {
     date,
     context,
     `Plateforme : ${provider}`,
+    coursePath && showButton ? "Conservez ce lien. La salle ouvre 15 minutes avant le cours après connexion à Karanta." : "",
     showButton ? targetUrl : "",
     "",
     "L'équipe Diakspora Karanta",
@@ -132,6 +134,7 @@ function emailContent(notification: Notification, appUrl: string) {
             <div style="color:#53615b;line-height:1.6">Plateforme : ${escapeHtml(provider)}</div>
           </div>
           ${notification.description ? `<p style="margin:20px 0 0;line-height:1.6;color:#53615b">${escapeHtml(notification.description)}</p>` : ""}
+          ${coursePath && showButton ? '<p>Conservez ce lien. La salle ouvre 15 minutes avant le cours après connexion à Karanta.</p>' : ""}
           ${showButton ? `<p style="margin:26px 0 0"><a href="${escapeHtml(targetUrl)}" style="display:inline-block;background:#d49b3d;color:#17231d;text-decoration:none;font-weight:700;padding:13px 20px;border-radius:12px">${buttonLabel}</a></p>` : ""}
           <p style="margin:28px 0 0;font-size:13px;color:#7a847f;line-height:1.5">Cet e-mail concerne votre inscription pédagogique à ${escapeHtml(notification.organization_name)}.</p>
         </td></tr>
@@ -166,8 +169,13 @@ Deno.serve(async (request) => {
     const brevoApiKey = required("BREVO_API_KEY");
     const senderEmail = required("BREVO_SENDER_EMAIL");
     const senderName = Deno.env.get("BREVO_SENDER_NAME")?.trim() || "Diakspora Karanta";
-    const appUrl = Deno.env.get("APP_URL")?.trim() || "https://diakspora-karanta-online.vercel.app";
-    const sandbox = Deno.env.get("BREVO_SANDBOX_MODE") === "true";
+    const appUrl = required("APP_URL");
+    const site = new URL(appUrl);
+    const local = ["127.0.0.1","localhost"].includes(site.hostname);
+    if (!local && (site.protocol !== "https:" || !/^(karanta\.diakspora\.com|diakspora-karanta-online-[a-z0-9-]+\.vercel\.app)$/.test(site.hostname))) {
+      throw new Error("Domaine de cours invalide");
+    }
+    const sandbox = Deno.env.get("BREVO_SANDBOX_MODE") === "true" || local || site.hostname.endsWith(".vercel.app") || required("SUPABASE_URL").includes("wtwrxxuqdvtfkkeimird");
     const { data, error } = await supabase.rpc("claim_due_live_email_notifications", {
       p_limit: 50,
     });
