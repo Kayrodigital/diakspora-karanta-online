@@ -11,7 +11,6 @@ import { familyAccess, profileFor } from "./platform/access";
 import {
   classCall,
   calendar,
-  localInput,
   type Board,
   type Group,
   type Meeting,
@@ -19,6 +18,7 @@ import {
   type Params,
   type Roll,
 } from "./platform/classes";
+import { LiveScheduleForm } from "./LiveScheduleForm";
 import { Listen, Voice } from "./Voice";
 import "./team.css";
 import "./classes.css";
@@ -42,90 +42,6 @@ const when = (date: string) =>
   });
 const fields = (form: HTMLFormElement) =>
   Object.fromEntries(new FormData(form));
-
-function Schedule({ act, s }: { act: Act; s?: Meeting }) {
-  return (
-    <details className="desk">
-      <summary>
-        {s ? "Modifier le créneau ou le lien" : "Planifier un cours"}
-      </summary>
-      <form
-        onSubmit={async (e) => {
-          e.preventDefault();
-          const f = e.currentTarget,
-            d = fields(f);
-          if (
-            await act(s ? "reschedule" : "schedule", {
-              ...d,
-              lesson: s?.id,
-              start: new Date(String(d.start)).toISOString(),
-            })
-          ) {
-            f.reset();
-            f.closest("details")?.removeAttribute("open");
-          }
-        }}
-      >
-        {!s && (
-          <label>
-            Titre du cours
-            <input name="title" required minLength={2} maxLength={180} />
-          </label>
-        )}
-        <label>
-          Date et heure locales
-          <input
-            name="start"
-            type="datetime-local"
-            required
-            defaultValue={s ? localInput(s.start) : ""}
-          />
-        </label>
-        <label>
-          Durée en minutes
-          <input
-            type="number"
-            name="minutes"
-            min={10}
-            max={240}
-            required
-            defaultValue={
-              s
-                ? Math.round((Date.parse(s.end) - Date.parse(s.start)) / 60000)
-                : 60
-            }
-          />
-        </label>
-        <label>
-          Lien privé Meet, Zoom ou Teams
-          <input
-            type="url"
-            name="link"
-            defaultValue={s?.link || ""}
-            placeholder="https://meet.google.com/…"
-          />
-        </label>
-        <small>
-          Créez une salle privée avec contrôle d’admission. Le direct externe
-          est fermé pour les mineurs et les âges non vérifiés.
-        </small>
-        {!s && (
-          <label>
-            Consigne du devoir audio (facultatif)
-            <textarea
-              name="task"
-              maxLength={1500}
-              placeholder="Exemple · Lire les trois premières lignes à voix haute."
-            />
-          </label>
-        )}
-        <button className="btn full">
-          {s ? "Enregistrer les modifications" : "Planifier la séance"}
-        </button>
-      </form>
-    </details>
-  );
-}
 
 function People({ board, g, act }: { board: Board; g: Group; act: Act }) {
   const options = board.pool.filter(
@@ -356,7 +272,7 @@ function Session({
                 <>
                   <p>Entrez avec le micro coupé.</p>
                   <button className="btn gold full" onClick={() => run("join")}>
-                    Rejoindre la classe
+                    {teacher ? "Ouvrir la salle du direct" : "Rejoindre la classe"}
                   </button>
                 </>
               ) : (
@@ -391,7 +307,7 @@ function Session({
           )}
           {editable && upcoming && (
             <>
-              <Schedule s={s} act={act} />
+              <LiveScheduleForm key={s.start} session={s} act={act} />
               {now >= start && (
                 <button className="btn full" onClick={() => run("finish")}>
                   Clôturer le cours
@@ -903,7 +819,7 @@ export function Classes() {
                     </div>
                     {tab === 0 ? (
                       <>
-                        {board.teacher && g.active && <Schedule act={act} />}
+                        {board.teacher && g.active && <LiveScheduleForm act={act} />}
                         {!g.lessons.length && (
                           <p className="desk">
                             Aucun cours programmé dans cette classe.

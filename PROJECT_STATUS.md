@@ -1,3 +1,12 @@
+# Karanta V3 · Premier formulaire de direct simplifié · 21 décembre 2026
+
+Branche dédiée feat/karanta-direct-simple. Programme de la tranche dans ops/KARANTA_COURS_SIMPLES.md.
+
+- Le planning existant propose Zoom et Google Meet, un accès au fournisseur, le collage d’une invitation WhatsApp pour extraire l’URL, et un formulaire par séance en français ou arabe simple, RTL et texte agrandi. Le bouton d’ouverture du direct reprend les contrôles serveur existants. Un report ne peut pas écraser la salle en laissant son champ vide.
+- Le fichier agenda .ics renvoie à la page des classes Karanta et ne contient pas l’URL de visioconférence. Import ponctuel.
+- Tests ciblés sur l’extraction Zoom/Meet et le refus des faux domaines. Aucun changement de base ni de production. Vérification navigateur avec le compte professeur QA encore requise.
+- Reste à intégrer : séries récurrentes et agenda abonné ou mis à jour, espace équipe intégralement bilingue, création d’une séance avec fichiers et liens en un seul écran. Préserver les travaux locaux de la bascule et les droits des mineurs.
+
 # Karanta V3 · L2.10.2 · Tranche 2 · 20 décembre 2026
 
 **11/11 services candidats testés en QA, 0/11 déployés en production. Aucune suppression.**

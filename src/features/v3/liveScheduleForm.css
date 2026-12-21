@@ -1,0 +1,11 @@
+.karanta-live-form[lang="ar"] {
+  font-size: 1.125rem;
+  line-height: 1.65;
+  text-align: start;
+}
+.karanta-live-form[lang="ar"] :is(summary, input, select, textarea, button, a) {
+  font-size: 1.125rem;
+}
+.karanta-live-form :is(button, a, input, select) {
+  min-height: 44px;
+}
