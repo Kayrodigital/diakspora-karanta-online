@@ -180,3 +180,12 @@ Revue renforcée des permissions transverses avant pilote et L3 abonnements, res
 - Erreur TypeScript de ShareLive.tsx corrigée : upcomingSeries conserve le type des séances.
 - Message de partage des directs : texte de test en QA seulement ; en production, partage manuel par défaut. L'annonce d'un e-mail automatique exige VITE_KARANTA_LIVE_EMAILS=enabled. À définir dans Vercel (Production), puis redéployer, seulement après réception d'un e-mail réel envoyé par la tâche planifiée. À retirer, puis redéployer, si les envois sont coupés : le site ne détecte pas une panne.
 - Verdict : NO GO tant que la recette n'a pas été rejouée sur une sauvegarde fraîche. Non testés : SMTP et Brevo réels, tâches planifiées, téléphone physique.
+
+## 2026-12-21 — Déploiement Karanta V3 (L2.10.2)
+
+- Sauvegarde fraîche et recette finale validées par Claude Code selon confirmation du propriétaire. Autorisation de bascule reçue.
+- Fonction de notifications déployée avant la migration. Migration transactionnelle appliquée au projet Supabase de production ; contrôles post-migration réussis, catalogue de 202 vidéos gratuites, données existantes conservées.
+- Branche main avancée sans réécriture vers le candidat testé e5d7ad9dacbb7e3b7787a4c3fa23b38446847612. Déploiement Vercel Production READY, alias karanta.diakspora.com attribué. Identifiants de contenus issus de la migration configurés pour le build.
+- **Accès public en attente :** le DNS externe du sous-domaine pointe encore vers l'ancien hébergement. Corriger uniquement cet enregistrement, puis vérifier HTTPS, accueil, catalogue et parcours de connexion sur le domaine officiel. Aucun projet ni contenu supprimé.
+- Partage manuel des invitations maintenu jusqu'à la preuve d'un envoi réel. SMTP/Brevo et téléphones physiques restent à tester avant élargissement de la bêta.
+- Verdict : migration et déploiement réussis ; ouverture publique non validée tant que le DNS n'est pas corrigé et le domaine vérifié.
