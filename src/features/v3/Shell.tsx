@@ -1,3 +1,4 @@
+import { live } from "./platform/releaseGuard";
 import { Outlet, useLocation } from "@tanstack/react-router";
 import type { CSSProperties } from "react";
 import { useEffect } from "react";
@@ -46,7 +47,7 @@ export function Shell() {
         <MajlissMini detailId={page === "majliss" ? detailId : null} />
         <div className="wrap"><Feedback /></div>
         <footer>
-          Karanta V3 · Catalogue QA · Suivi connecté
+          {live ? "Karanta · Bêta gratuite" : "Karanta V3 · Catalogue QA · Suivi connecté"}
           {page === "seance" ? " · Voix de synthèse" : ""}
         </footer>
       </div>

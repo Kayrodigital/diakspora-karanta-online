@@ -638,7 +638,7 @@
     padding: 4px 0 calc(10px + env(safe-area-inset-bottom));
   }
   .kv3 nav a {
-    width: 20%;
+    flex: 1 1 0;
     font-size: clamp(9px, 2.7vw, 12px);
     flex-direction: column;
     min-height: 60px;

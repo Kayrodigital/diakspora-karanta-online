@@ -1,3 +1,4 @@
+import { live } from "./platform/releaseGuard";
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
@@ -668,7 +669,7 @@ export function Classes() {
     <div className="team classes24">
       <div className="teamHead">
         <div>
-          <small className="label">En classe · QA</small>
+          <small className="label">En classe{live ? "" : " · QA"}</small>
           <h1>{g?.name || "Mes classes"}</h1>
           {g ? (
             <button onClick={() => enter("")}>← Mes classes</button>

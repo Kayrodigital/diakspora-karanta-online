@@ -70,7 +70,7 @@ export function calendar(s: Meeting) {
   const data = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Karanta//Cours QA//FR",
+    "PRODID:-//Karanta//Cours//FR",
     "BEGIN:VEVENT",
     "UID:" + s.id + "@karanta.qa",
     "DTSTAMP:" + stamp(new Date().toISOString()),

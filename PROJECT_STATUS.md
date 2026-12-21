@@ -1,3 +1,33 @@
+# Karanta V3 · L2.10.2 · Correctifs intégrés et migration rejouée · 21 décembre 2026
+
+**La branche intégrée passe la recette locale. Production inchangée, aucun commit ni push, bascule soumise à décision séparée.**
+- Périmètre : correctif_interface.patch appliqué et complété (titre « Connexion QA », FAQ, nom de l'application installée, rubrique Révision sans contenu masquée). Les deux correctifs SQL sont dans ops/l2102/migration_sequence.sh, séquence unique ; identifiants_front.sql donne les variables du site.
+- Tests sur une copie neuve de la sauvegarde : totaux conformes, 10 suites de droits PASS, 9 textes élève et 12 ressources professeur, 67 vidéos, liens de l'accueil V3 aux identifiants importés, refus entre familles et hors organisation, « Lettres » et « L'eau pure » corrigés, « L'intention » restée archivée.
+- E-mails de report vérifiés dans Mailpit avec la vraie fonction d'envoi : avis, rappel au nouvel horaire, annulation, sans doublon ni lien de salle.
+- Retour à 0e21005 puis reprise de la V3 : écritures V3 identiques. Limite : un lien de direct ressaisi dans l'ancien site devient visible des mineurs et leur est envoyé par e-mail. Procédure dans ops/l2102/RETOUR_ARRIERE.md.
+- Non testés : SMTP réel, Brevo réel, APP_URL de production, tâches planifiées, téléphone physique, écoute Majliss, paiement. Liste et critères : ops/l2102/RECETTE_FINALE.md.
+- Prochaine action : relire et committer la branche, puis décider de la bascule avec une sauvegarde fraîche.
+
+# Karanta V3 · L2.10.2 · Recette finale locale et retour arrière · 21 décembre 2026 (étape précédente)
+
+**Candidat V3 tel quel : NON. Avec les trois correctifs joints : OUI en local. Production inchangée, bascule soumise à décision séparée.**
+- Retour arrière testé : l'ancienne interface (0e21005, déploiement en service) fonctionne sur la base migrée après retour_interface.sql, sans perdre les écritures V3. Reprise de la V3 testée. Voir ops/l2102/RETOUR_ARRIERE.md.
+- Trois défauts trouvés, correctifs testés : textes de classe masqués (correctif_textes_classe.sql), liens Nahou/Tajwid morts et mentions QA (correctif_interface.patch, non appliqué au code), direct reporté sans e-mail (correctif_report_email.sql).
+- PASS : 67 vidéos en visiteur, suivi, Auth avec Mailpit, 10 suites de droits, professeur sans pouvoir sur Nahou/Tajwid, quiz historiques, Storage, ordinateur et mobile. Détail et éléments non testés : ops/l2102/RECETTE_FINALE.md.
+- Ordre imposé : migrer, relire les identifiants importés, puis construire le site. Ils changent à chaque import.
+- Prochaine action : intégrer les trois correctifs, puis décider de la bascule avec sauvegarde fraîche, essai SMTP réel et essai sur téléphone.
+
+# Karanta V3 · L2.10.2 · Restauration réelle et recette locale · 21 décembre 2026
+
+**Restauration vérifiée et migration rejouée sur copie locale. Production inchangée, bascule soumise à décision séparée.**
+- Sauvegarde du 21/12/2026 restaurée sans Docker (Supabase CLI native, PG 17.12, 127.0.0.1) par ops/l2102/restore_native.sh : supabase_admin, base neuve détenue par postgres, transaction unique, arrêt à la première erreur. 120 tables et 3 465 lignes identiques à l'archive. 2 037 objets, 1 986 identiques ; les 51 écarts sont des droits de fonctions d'extensions, détenues par supabase_admin au lieu de postgres.
+- 19 entrées exclues : pg_cron et schéma cron, dont 2 tâches planifiées. Les 2 secrets Vault sont présents mais indéchiffrables hors du projet d'origine. Ils servent aux notifications de direct : à recréer lors d'une reprise réelle.
+- Migration exécutée sous postgres (pas en superutilisateur) et validée sur la copie : 11 RPC invoker, 23 tables privées RLS sans droit web, 67 vidéos (57+5+5), professeur unique affecté à la classe unique avec publication. Historique intact : seule la ligne de la classe est modifiée.
+- PASS sur la copie, transactions annulées (rehearse_native.py) : isolation familles/organisations, permissions, study, l242, l242_access, l26, l28, l282, l29, l291. Suite d'isolation éprouvée par failles volontaires. l26 utilise un quiz rendu éligible pour le test.
+- Non exécuté : l25 (aucun enregistrement Majliss en production) et l27 (fixtures audio). Connexion réelle, SMTP, Storage, Edge Functions, front et retour arrière non testés.
+- Constats : la portée du professeur couvre Al-Akhdari et la lecture arabe, pas Nahou ni Tajwid. Aucun quiz enregistré pour les exercices V3. La politique historique lesson_notes_insert_own compare lesson.organization_id à lui-même ; kv3_note_org corrige ce défaut.
+- Prochaine action : décision de mise en production, précédée d'une sauvegarde fraîche et d'un retour arrière préparé.
+
 # Karanta V3 · L2.10.2 · Tranche 2 · 20 décembre 2026
 
 **11/11 services candidats testés en QA, 0/11 déployés en production. Aucune suppression.**

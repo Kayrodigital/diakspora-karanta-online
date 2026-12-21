@@ -1,3 +1,4 @@
+import { live } from "./platform/releaseGuard";
 import { useEffect, useRef, useState } from "react";
 import {
   quizzes,
@@ -325,8 +326,7 @@ export function Exercise({ profile, id }: { profile?: string; id: string }) {
       <small className="label">Entraînement · Autocorrection</small>
       <h2>Exercices de la séance</h2>
       <p className="practiceNote">
-        Pour t’entraîner, sans modifier la validation de la séance. Contenus de
-        recette à relire.
+        Pour t’entraîner, sans modifier la validation de la séance.{live ? "" : " Contenus de recette à relire."}
       </p>
       {error ? (
         <div role="alert">
@@ -449,6 +449,8 @@ export function ReviewHub({ profile }: { profile: string }) {
   }, [profile, refresh]);
   const cards = (data?.cards ?? []).filter((card) => all || card.due),
     card = cards.find((c) => !seen.includes(c.concept));
+  // Aucun exercice V3 n’est publié pendant la bêta : la rubrique reste masquée tant qu’elle n’a rien à montrer.
+  if (live && !data?.cards.length && !data?.recent.length) return null;
   return (
     <section className="studyBox practice" id="revisions">
       <h3>Révision et mémorisation</h3>
@@ -488,7 +490,7 @@ export function ReviewHub({ profile }: { profile: string }) {
             rapproche la prochaine révision.
           </p>
           {data.cards.length === 0 ? (
-            <p>Termine un premier quiz pour créer tes cartes de révision.</p>
+            <p>{live ? "Aucune révision pour le moment." : "Termine un premier quiz pour créer tes cartes de révision."}</p>
           ) : (
             <>
               <div className="practiceActions">

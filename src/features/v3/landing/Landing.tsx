@@ -88,7 +88,7 @@ const paths = [
     text: "Retrouvez vos séances, reprenez vos vidéos et organisez vos révisions selon votre emploi du temps.",
     items: [
       "Vidéos et notes personnelles",
-      "Progression et exercices",
+      "Suivi de votre progression",
       "Accessible depuis votre téléphone",
     ],
     url: catalog,
@@ -160,7 +160,7 @@ const faq = [
   ],
   [
     "Puis-je suivre mes enfants ?",
-    "L’espace parental permet de suivre les parcours associés à son compte. Son ouverture aux familles est prévue progressivement après la recette du pilote adulte.",
+    "L’espace parental permet de suivre les parcours associés à son compte. Son ouverture aux familles est prévue progressivement après la première phase de bêta, réservée aux adultes.",
   ],
 ];
 
@@ -728,14 +728,14 @@ export function Landing() {
                 <div className="kl-phone">
                   <img
                     src="/v3/media/landing-session.png"
-                    alt="Maquette validée Karanta V3 : une séance avec texte arabe, écoute, exercice et notes."
+                    alt="Aperçu de la séance de découverte : texte arabe, écoute et question."
                     width="213"
                     height="440"
                     loading="lazy"
                   />
                 </div>
                 <figcaption>
-                  Aperçu de la maquette V3 · Exemple de séance
+                  Aperçu illustré · Exemple de séance
                 </figcaption>
               </figure>
             </div>

@@ -1,3 +1,4 @@
+import { live as released } from "./platform/releaseGuard";
 import {Overview} from "./Beta"
 import {adminCall} from "./platform/admin"
 import {Admin,TeacherQueue} from "./Admin"
@@ -46,8 +47,8 @@ function Editor({work,b,act}:{work:Workspace,b:BookDraft,act:Action}){
  {b.stage==="review"&&(teacher?<><p>Vérifiez les séances et leurs supports avant de donner votre accord pédagogique.</p>
  <button className="btn full" onClick={()=>act("approve")}>Approuver la version {b.rev}</button>
  <details><summary>Demander une correction</summary><form onSubmit={e=>{e.preventDefault();void act("return",{body:new FormData(e.currentTarget).get("body")})}}><label>Que faut-il corriger ?<textarea name="body" minLength={2} maxLength={1000} required/></label><button className="btn soft">Renvoyer à la préparation</button></form></details></>:<p>Le professeur doit maintenant relire cette version.</p>)}
- {b.stage==="approved"&&(work.publisher?<><label className="check"><input type="checkbox" checked={confirm} onChange={e=>set(e.target.checked?b.rev:undefined)}/>J’ai vérifié les droits de diffusion gratuite en QA pour cette version et tous ses supports.</label>
- {confirm&&<button className="btn gold full" onClick={()=>act("publish",{rights:true,confirm:true})}>Publier la version {b.rev} en QA</button>}</>:<p>Accord pédagogique reçu. Publication réservée au responsable habilité.</p>)}
+ {b.stage==="approved"&&(work.publisher?<><label className="check"><input type="checkbox" checked={confirm} onChange={e=>set(e.target.checked?b.rev:undefined)}/>J’ai vérifié les droits de diffusion gratuite pour cette version et tous ses supports.</label>
+ {confirm&&<button className="btn gold full" onClick={()=>act("publish",{rights:true,confirm:true})}>Publier la version {b.rev}{released ? "" : " en QA"}</button>}</>:<p>Accord pédagogique reçu. Publication réservée au responsable habilité.</p>)}
  {editable&&<LessonForm act={act} chapters={chapters}/>}
  </section>
  {chapters.map(ch=><section key={ch} className="desk">
@@ -96,7 +97,7 @@ export function Team(){
  if(op==="publish")void cache.invalidateQueries({queryKey:["v3","public"]})
  }
  set(await teamCall())
- notify(op==="reply"?"Réponse envoyée":op==="validate"?"Séance validée":op==="list"?"Tableau actualisé":op==="publish"?"Version publiée en QA":"Modification enregistrée")
+ notify(op==="reply"?"Réponse envoyée":op==="validate"?"Séance validée":op==="list"?"Tableau actualisé":op==="publish"?(released ? "Version publiée" : "Version publiée en QA"):"Modification enregistrée")
  return true
  }catch(e){const detail=e instanceof Error?e.message:""
  fail(saved?"Enregistrement confirmé. Actualisez le tableau.":/^(Version |Ajoutez |Précisez |Dépôt |Retrait |Action |Professeur |Fichier |Séance |Titre |Validation |Conversation )/.test(detail)?detail:"Opération impossible. Actualisez le tableau et vérifiez votre connexion.")
@@ -106,7 +107,7 @@ export function Team(){
  if(admin)return <Admin/>
  const teacher=work?.role==="teacher"
  return <div className="team">
- <div className="teamHead"><div><small className="label">Espace équipe · QA</small>
+ <div className="teamHead"><div><small className="label">Espace équipe{released ? "" : " · QA"}</small>
  <h1>{teacher?"Mes enseignements":work?"Préparer les cours":"Espace équipe"}</h1>
  <button onClick={()=>authClient.auth.signOut({scope:"local"})}>Se déconnecter</button></div></div>
  <div className="teamBody">

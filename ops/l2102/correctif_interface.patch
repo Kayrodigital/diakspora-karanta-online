@@ -1,0 +1,310 @@
+--- a/src/features/v3/Admin.tsx
++++ b/src/features/v3/Admin.tsx
+@@ -1,3 +1,4 @@
++import { live } from "./platform/releaseGuard";
+ import { FeedbackAdmin } from "./Feedback";
+ import {Invitations} from "./Beta"
+ import { useEffect, useRef, useState } from "react";
+@@ -105,14 +106,14 @@
+       : window.prompt("Motif du retour à l’administration");
+     if (
+       approve
+-        ? !window.confirm("Valider et appliquer cette modification en QA ?")
++        ? !window.confirm("Valider et appliquer cette modification" + (live ? " ?" : " en QA ?"))
+         : !reason?.trim()
+     )
+       return;
+     lock(true);
+     try {
+       await adminCall(approve ? "approve" : "reject", { id: q.id, reason });
+-      say(approve ? "Modification appliquée en QA." : "Proposition retournée.");
++      say(approve ? (live ? "Modification appliquée." : "Modification appliquée en QA.") : "Proposition retournée.");
+       await load();
+       void cache.invalidateQueries({ queryKey: ["v3", "public"] });
+     } catch (e) {
+@@ -236,7 +237,7 @@
+               p.tier &&
+               p.tier !== node.tier &&
+               !window.confirm(
+-                "Droits vérifiés pour ce changement en QA ? Les anciens accès individuels seront révoqués.",
++                "Droits vérifiés pour ce changement ? Les anciens accès individuels seront révoqués.",
+               )
+             )
+               return;
+@@ -359,7 +360,7 @@
+             Nom
+             <input name="title" required minLength={2} maxLength={120} />
+           </label>
+-          <button className="btn soft">Enregistrer en QA</button>
++          <button className="btn soft">Enregistrer{live ? "" : " en QA"}</button>
+         </form>
+         <form
+           className="adLine"
+@@ -747,7 +748,7 @@
+     <div className="team ad">
+       <div className="teamHead">
+         <div>
+-          <small className="label">Karanta · QA</small>
++          <small className="label">Karanta{live ? "" : " · QA"}</small>
+           <h1>Administration</h1>
+           <button
+             onClick={() => void authClient.auth.signOut({ scope: "local" })}
+--- a/src/features/v3/Classes.tsx
++++ b/src/features/v3/Classes.tsx
+@@ -1,3 +1,4 @@
++import { live } from "./platform/releaseGuard";
+ import { useEffect, useState } from "react";
+ import { Link } from "@tanstack/react-router";
+ import {
+@@ -668,7 +669,7 @@
+     <div className="team classes24">
+       <div className="teamHead">
+         <div>
+-          <small className="label">En classe · QA</small>
++          <small className="label">En classe{live ? "" : " · QA"}</small>
+           <h1>{g?.name || "Mes classes"}</h1>
+           {g ? (
+             <button onClick={() => enter("")}>← Mes classes</button>
+--- a/src/features/v3/Exercise.tsx
++++ b/src/features/v3/Exercise.tsx
+@@ -1,3 +1,4 @@
++import { live } from "./platform/releaseGuard";
+ import { useEffect, useRef, useState } from "react";
+ import {
+   quizzes,
+@@ -488,7 +489,7 @@
+             rapproche la prochaine révision.
+           </p>
+           {data.cards.length === 0 ? (
+-            <p>Termine un premier quiz pour créer tes cartes de révision.</p>
++            <p>{live ? "Aucune révision pour le moment. Les exercices ouvriront plus tard." : "Termine un premier quiz pour créer tes cartes de révision."}</p>
+           ) : (
+             <>
+               <div className="practiceActions">
+--- a/src/features/v3/Home.tsx
++++ b/src/features/v3/Home.tsx
+@@ -1,4 +1,4 @@
+-import { nahou, akhdari, tajwid } from "./platform/books";
++import { nahou, akhdari, tajwid, bookScreen } from "./platform/books";
+ import { ArrowRight, BookOpen, ChevronRight, Play } from "lucide-react";
+ import { books, labels } from "./domain/lesson";
+ import { Row } from "./ui/Elements";
+@@ -73,7 +73,7 @@
+             glyph="ت"
+             title="Je veux améliorer ma récitation"
+             sub="Tajwid"
+-            to={"cours/" + tajwid}
++            to={bookScreen(tajwid)}
+           />
+         </div>
+         <div className="more">
+@@ -85,7 +85,7 @@
+                 key={t}
+                 title={t}
+                 sub={labels[i] + (i < 2 ? " · Gratuit" : " · À venir")}
+-                to={i < 2 ? "cours/" + [nahou, akhdari][i] : "livre2"}
++                to={i < 2 ? bookScreen([nahou, akhdari][i]) : "livre2"}
+               />
+             ))}
+           </div>
+--- a/src/features/v3/Other.tsx
++++ b/src/features/v3/Other.tsx
+@@ -116,7 +116,7 @@
+   return (
+     <Simple title={title} img={img}>
+       <p>{desc}</p>
+-      <p>Ce parcours sera proposé dans une prochaine version de la maquette.</p>
++      <p>Cette rubrique n’est pas encore ouverte.</p>
+       <Row title="Retour au catalogue" to="apprendre" />
+       <Row title="Essayer la séance disponible" to="seance" />
+     </Simple>
+--- a/src/features/v3/Shell.tsx
++++ b/src/features/v3/Shell.tsx
+@@ -1,3 +1,4 @@
++import { live } from "./platform/releaseGuard";
+ import { Outlet, useLocation } from "@tanstack/react-router";
+ import type { CSSProperties } from "react";
+ import { useEffect } from "react";
+@@ -46,7 +47,7 @@
+         <MajlissMini detailId={page === "majliss" ? detailId : null} />
+         <div className="wrap"><Feedback /></div>
+         <footer>
+-          Karanta V3 · Catalogue QA · Suivi connecté
++          {live ? "Karanta · Bêta gratuite" : "Karanta V3 · Catalogue QA · Suivi connecté"}
+           {page === "seance" ? " · Voix de synthèse" : ""}
+         </footer>
+       </div>
+--- a/src/features/v3/Team.tsx
++++ b/src/features/v3/Team.tsx
+@@ -1,3 +1,4 @@
++import { live } from "./platform/releaseGuard";
+ import {Overview} from "./Beta"
+ import {adminCall} from "./platform/admin"
+ import {Admin,TeacherQueue} from "./Admin"
+@@ -47,7 +48,7 @@
+  <button className="btn full" onClick={()=>act("approve")}>Approuver la version {b.rev}</button>
+  <details><summary>Demander une correction</summary><form onSubmit={e=>{e.preventDefault();void act("return",{body:new FormData(e.currentTarget).get("body")})}}><label>Que faut-il corriger ?<textarea name="body" minLength={2} maxLength={1000} required/></label><button className="btn soft">Renvoyer à la préparation</button></form></details></>:<p>Le professeur doit maintenant relire cette version.</p>)}
+  {b.stage==="approved"&&(work.publisher?<><label className="check"><input type="checkbox" checked={confirm} onChange={e=>set(e.target.checked?b.rev:undefined)}/>J’ai vérifié les droits de diffusion gratuite en QA pour cette version et tous ses supports.</label>
+- {confirm&&<button className="btn gold full" onClick={()=>act("publish",{rights:true,confirm:true})}>Publier la version {b.rev} en QA</button>}</>:<p>Accord pédagogique reçu. Publication réservée au responsable habilité.</p>)}
++ {confirm&&<button className="btn gold full" onClick={()=>act("publish",{rights:true,confirm:true})}>Publier la version {b.rev}{live ? "" : " en QA"}</button>}</>:<p>Accord pédagogique reçu. Publication réservée au responsable habilité.</p>)}
+  {editable&&<LessonForm act={act} chapters={chapters}/>}
+  </section>
+  {chapters.map(ch=><section key={ch} className="desk">
+@@ -96,7 +97,7 @@
+  if(op==="publish")void cache.invalidateQueries({queryKey:["v3","public"]})
+  }
+  set(await teamCall())
+- notify(op==="reply"?"Réponse envoyée":op==="validate"?"Séance validée":op==="list"?"Tableau actualisé":op==="publish"?"Version publiée en QA":"Modification enregistrée")
++ notify(op==="reply"?"Réponse envoyée":op==="validate"?"Séance validée":op==="list"?"Tableau actualisé":op==="publish"?(live ? "Version publiée" : "Version publiée en QA"):"Modification enregistrée")
+  return true
+  }catch(e){const detail=e instanceof Error?e.message:""
+  fail(saved?"Enregistrement confirmé. Actualisez le tableau.":/^(Version |Ajoutez |Précisez |Dépôt |Retrait |Action |Professeur |Fichier |Séance |Titre |Validation |Conversation )/.test(detail)?detail:"Opération impossible. Actualisez le tableau et vérifiez votre connexion.")
+@@ -106,7 +107,7 @@
+  if(admin)return <Admin/>
+  const teacher=work?.role==="teacher"
+  return <div className="team">
+- <div className="teamHead"><div><small className="label">Espace équipe · QA</small>
++ <div className="teamHead"><div><small className="label">Espace équipe{live ? "" : " · QA"}</small>
+  <h1>{teacher?"Mes enseignements":work?"Préparer les cours":"Espace équipe"}</h1>
+  <button onClick={()=>authClient.auth.signOut({scope:"local"})}>Se déconnecter</button></div></div>
+  <div className="teamBody">
+--- a/src/features/v3/catalogue.tsx
++++ b/src/features/v3/catalogue.tsx
+@@ -1,3 +1,5 @@
++import { Link } from "@tanstack/react-router";
++import { live } from "./platform/releaseGuard";
+ import { LearningSession, sequence } from "./LearningSession";
+ import { nahou, akhdari, tajwid } from "./platform/books";
+ import {
+@@ -165,7 +167,7 @@
+     <>
+       <Top title={session.title} back={"cours/" + book.id} tag={book.title} />
+       <section className="sheet">
+-        <small className="label">Supabase QA · Accès visiteur</small>
++        <small className="label">{live ? "Accès visiteur" : "Supabase QA · Accès visiteur"}</small>
+         <p>
+           {chapter.title} › {lesson.title}
+         </p>
+@@ -245,13 +247,13 @@
+     <div className="qaInfo">
+       <span role="status">
+         {state === "error"
+-          ? "QA indisponible. Les essais restent utilisables."
++          ? (live ? "Catalogue indisponible. Réessayez." : "QA indisponible. Les essais restent utilisables.")
+           : state === "loading"
+-            ? "Chargement du catalogue QA…"
+-            : "Catalogue QA"}
++            ? (live ? "Chargement du catalogue…" : "Chargement du catalogue QA…")
++            : live ? "Catalogue à jour" : "Catalogue QA"}
+       </span>
+       <button
+-        aria-label="Actualiser le catalogue QA"
++        aria-label="Actualiser le catalogue"
+         disabled={state === "loading"}
+         onClick={refresh}
+       >
+@@ -275,13 +277,21 @@
+               <Top title={b.title} tag={d.name} />
+               <section className="sheet">
+                 <small className="label">
+-                  Supabase QA · {b.level || "Découverte"}
++                  {live ? "" : "Supabase QA · "}{b.level || "Découverte"}
+                 </small>
+                 <p>{b.description}</p>
+                 {b.chapters.length === 0 && (
+                   <p>Les chapitres ne sont pas encore disponibles.</p>
+                 )}
+-                {b.chapters.map((c, i) => (
++                {live && !sequence(b).length && (
++                  <>
++                    <p>Ce cours, ses textes et ses quiz se suivent dans l’espace élève de la classe.</p>
++                    <Link className="btn full" to="/auth" search={{ portal: "family" }}>
++                      Ouvrir l’espace élève
++                    </Link>
++                  </>
++                )}
++                {(live && !sequence(b).length ? [] : b.chapters).map((c, i) => (
+                   <details
+                     key={c.id}
+                     open={i === 0}
+@@ -427,7 +437,7 @@
+                       to={"cours/" + b.id}
+                       title={b.title}
+                       tag={d.name}
+-                      detail={
++                      detail={live && !n ? "Réservé aux élèves de la classe" :
+                         n +
+                         " séance" +
+                         (n === 1 ? "" : "s") +
+--- a/src/features/v3/landing/Landing.tsx
++++ b/src/features/v3/landing/Landing.tsx
+@@ -88,7 +88,7 @@
+     text: "Retrouvez vos séances, reprenez vos vidéos et organisez vos révisions selon votre emploi du temps.",
+     items: [
+       "Vidéos et notes personnelles",
+-      "Progression et exercices",
++      "Suivi de votre progression",
+       "Accessible depuis votre téléphone",
+     ],
+     url: catalog,
+@@ -735,7 +735,7 @@
+                   />
+                 </div>
+                 <figcaption>
+-                  Aperçu de la maquette V3 · Exemple de séance
++                  Aperçu illustré · Exemple de séance
+                 </figcaption>
+               </figure>
+             </div>
+--- a/src/features/v3/platform/books.ts
++++ b/src/features/v3/platform/books.ts
+@@ -1,3 +1,10 @@
+-export const nahou = "152dae1f-3f6b-41af-a2e7-6ff10e120e01";
+-export const akhdari = "cbfcd804-4499-4def-9496-7485e3fae821";
+-export const tajwid = "aff45b88-0d49-4573-a7c5-ce550d0efe2e";
++import { live } from "./releaseGuard";
++// En production, les livres importés portent de nouveaux identifiants, fournis à la construction.
++const env =
++  (import.meta as ImportMeta & { env?: Record<string, string> }).env ?? {};
++const book = (imported: string | undefined, qa: string) =>
++  !live ? qa : /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(imported ?? "") ? imported! : "";
++export const nahou = book(env.VITE_KARANTA_NAHOU_ID, "152dae1f-3f6b-41af-a2e7-6ff10e120e01");
++export const akhdari = book(env.VITE_KARANTA_AKHDARI_ID, "cbfcd804-4499-4def-9496-7485e3fae821");
++export const tajwid = book(env.VITE_KARANTA_TAJWID_ID, "aff45b88-0d49-4573-a7c5-ce550d0efe2e");
++export const bookScreen = (id: string) => (id ? "cours/" + id : "apprendre");
+--- a/src/features/v3/theme.css
++++ b/src/features/v3/theme.css
+@@ -638,7 +638,7 @@
+     padding: 4px 0 calc(10px + env(safe-area-inset-bottom));
+   }
+   .kv3 nav a {
+-    width: 20%;
++    flex: 1 1 0;
+     font-size: clamp(9px, 2.7vw, 12px);
+     flex-direction: column;
+     min-height: 60px;
+--- a/src/features/v3/ui/Elements.tsx
++++ b/src/features/v3/ui/Elements.tsx
+@@ -1,3 +1,4 @@
++import { live } from "../platform/releaseGuard";
+ import {
+   ArrowLeft,
+   BookOpen,
+@@ -22,6 +23,8 @@
+   ["boutique", "Boutique", ShoppingBag],
+   ["espace", "Mon espace", UserRound],
+ ] as const;
++// La boutique V3 reste une page d’attente : elle n’est pas proposée pendant la bêta.
++const visible = tabs.filter(([k]) => !live || k !== "boutique");
+ export function Nav({
+   page,
+   notifications,
+@@ -45,7 +48,7 @@
+           <UserRound />
+         </V3Link>
+         <nav aria-label="Navigation principale">
+-          {tabs.map(([k, t, I]) => (
++          {visible.map(([k, t, I]) => (
+             <V3Link
+               key={k}
+               screen={k}

@@ -1,3 +1,5 @@
+import { Link } from "@tanstack/react-router";
+import { live } from "./platform/releaseGuard";
 import { LearningSession, sequence } from "./LearningSession";
 import { nahou, akhdari, tajwid } from "./platform/books";
 import {
@@ -165,7 +167,7 @@ function QASession({
     <>
       <Top title={session.title} back={"cours/" + book.id} tag={book.title} />
       <section className="sheet">
-        <small className="label">Supabase QA · Accès visiteur</small>
+        <small className="label">{live ? "Accès visiteur" : "Supabase QA · Accès visiteur"}</small>
         <p>
           {chapter.title} › {lesson.title}
         </p>
@@ -245,13 +247,13 @@ export function Catalogue({
     <div className="qaInfo">
       <span role="status">
         {state === "error"
-          ? "QA indisponible. Les essais restent utilisables."
+          ? (live ? "Catalogue indisponible. Réessayez." : "QA indisponible. Les essais restent utilisables.")
           : state === "loading"
-            ? "Chargement du catalogue QA…"
-            : "Catalogue QA"}
+            ? (live ? "Chargement du catalogue…" : "Chargement du catalogue QA…")
+            : live ? "Catalogue à jour" : "Catalogue QA"}
       </span>
       <button
-        aria-label="Actualiser le catalogue QA"
+        aria-label="Actualiser le catalogue"
         disabled={state === "loading"}
         onClick={refresh}
       >
@@ -275,13 +277,21 @@ export function Catalogue({
               <Top title={b.title} tag={d.name} />
               <section className="sheet">
                 <small className="label">
-                  Supabase QA · {b.level || "Découverte"}
+                  {live ? "" : "Supabase QA · "}{b.level || "Découverte"}
                 </small>
                 <p>{b.description}</p>
                 {b.chapters.length === 0 && (
                   <p>Les chapitres ne sont pas encore disponibles.</p>
                 )}
-                {b.chapters.map((c, i) => (
+                {live && !sequence(b).length && (
+                  <>
+                    <p>Ce cours, ses textes et ses quiz se suivent dans l’espace élève de la classe.</p>
+                    <Link className="btn full" to="/auth" search={{ portal: "family" }}>
+                      Ouvrir l’espace élève
+                    </Link>
+                  </>
+                )}
+                {(live && !sequence(b).length ? [] : b.chapters).map((c, i) => (
                   <details
                     key={c.id}
                     open={i === 0}
@@ -427,14 +437,14 @@ export function Catalogue({
                       to={"cours/" + b.id}
                       title={b.title}
                       tag={d.name}
-                      detail={
+                      detail={live && !n ? "Réservé aux élèves de la classe" :
                         n +
                         " séance" +
                         (n === 1 ? "" : "s") +
                         (b.id === akhdari ? " · En diakanké" : "") +
                         (sequence(b).some((x) => x.lesson_resources.length)
                           ? " · Gratuit"
-                          : " · Recette")
+                          : live ? " · À venir" : " · Recette")
                       }
                       img={
                         b.id === akhdari
