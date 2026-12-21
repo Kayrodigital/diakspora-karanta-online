@@ -78,6 +78,15 @@ const courses = [
     description: "Découvrir les enseignements d’Al-Akhdari en langue diakanké.",
     url: live ? liveLink(releaseLinks.VITE_KARANTA_AKHDARI_ID) : "/v3/cours/cbfcd804-4499-4def-9496-7485e3fae821",
   },
+  {
+    title: "Tafsir du Coran",
+    arabic: "التَّفْسِيرُ",
+    book: "El Hadj Dalo Sylla Karamba Diaby",
+    image: "I05",
+    count: 135,
+    description: "Retrouvez les enseignements d’exégèse du Coran, dans leur ordre d’origine.",
+    url: live ? liveLink(releaseLinks.VITE_KARANTA_TAFSIR_ID) : "/v3/cours/4972b20c-794b-447a-a61a-322d3741a220",
+  },
 ];
 const paths = [
   {
@@ -88,7 +97,7 @@ const paths = [
     text: "Retrouvez vos séances, reprenez vos vidéos et organisez vos révisions selon votre emploi du temps.",
     items: [
       "Vidéos et notes personnelles",
-      "Progression et exercices",
+      "Progression et révisions",
       "Accessible depuis votre téléphone",
     ],
     url: catalog,
@@ -106,7 +115,7 @@ const paths = [
       "Suivi de l’apprentissage",
     ],
     url: join,
-    action: "Accéder à la bêta",
+    action: "Accéder à Karanta",
   },
   {
     name: "En famille",
@@ -120,14 +129,14 @@ const paths = [
       "Accompagnement parental",
     ],
     url: join,
-    action: "Accéder à la bêta",
+    action: "Accéder à Karanta",
   },
   {
     name: "En écoute",
     icon: Headphones,
     image: "I05",
     title: "Retrouver la parole des maîtres.",
-    text: "Majliss rassemble des enseignements audio par village et par professeur. Retrouvez le fil de votre écoute au quotidien.",
+    text: "Majliss accueillera des enseignements audio par village et par professeur.",
     items: [
       "Catalogue des enseignements",
       "Lecteur audio continu",
@@ -144,11 +153,11 @@ const faq = [
   ],
   [
     "Les cours sont-ils gratuits ?",
-    "Les 67 vidéos du catalogue de la bêta sont proposées gratuitement. Les éventuelles offres payantes seront présentées ultérieurement.",
+    "Les vidéos du catalogue sont proposées gratuitement. Les éventuelles offres payantes seront présentées ultérieurement.",
   ],
   [
-    "Comment accéder à la bêta ?",
-    "Explorez les cours gratuits sans inscription. Pour créer un compte de suivi, utilisez une invitation reçue de l’équipe Karanta. Le premier groupe de test est réservé aux adultes.",
+    "Comment accéder à Karanta ?",
+    "Explorez les cours gratuits sans inscription. Pour créer un compte de suivi, utilisez une invitation reçue de l’équipe Karanta. Les premières inscriptions sont réservées aux adultes.",
   ],
   [
     "Puis-je utiliser Karanta sur mon téléphone ?",
@@ -156,17 +165,17 @@ const faq = [
   ],
   [
     "Qui prépare les cours ?",
-    "Les formations vidéo mises en avant sont enseignées par l’Imam Ba. Les enseignants et assistants disposent d’un espace de préparation et de validation des contenus.",
+    "Retrouvez les enseignements de l’Imam Ba et le Tafsir d’El Hadj Dalo Sylla Karamba Diaby. Les enseignants et assistants disposent d’un espace de préparation et de validation des contenus.",
   ],
   [
     "Puis-je suivre mes enfants ?",
-    "L’espace parental permet de suivre les parcours associés à son compte. Son ouverture aux familles est prévue progressivement après la recette du pilote adulte.",
+    "L’espace parental permet de suivre les parcours associés à son compte. Son ouverture aux familles est prévue progressivement.",
   ],
 ];
 
 function Cta({
   href = join,
-  children = "Rejoindre la bêta",
+  children = "Rejoindre Karanta",
   light = false,
 }: {
   href?: string;
@@ -439,7 +448,7 @@ export function Landing() {
                 un cours
               </a>
             </div>
-            <small>67 vidéos gratuites à découvrir · Bêta sur invitation</small>
+            <small>Des vidéos gratuites à découvrir · Accès sur invitation</small>
           </div>
           <div className="kl-hero-bottom kl-wrap">
             <a href="#histoire" className="kl-scroll-link">
@@ -456,14 +465,14 @@ export function Landing() {
           </div>
         </section>
 
-        <div className="kl-stats" aria-label="Le catalogue de la bêta">
+        <div className="kl-stats" aria-label="Le catalogue Karanta">
           <div className="kl-wrap kl-stat-grid">
             <div>
-              <strong>67</strong>
+              <strong>202</strong>
               <span>vidéos gratuites</span>
             </div>
             <div>
-              <strong>3</strong>
+              <strong>4</strong>
               <span>formations vidéo</span>
             </div>
             <div>
@@ -728,7 +737,7 @@ export function Landing() {
                 <div className="kl-phone">
                   <img
                     src="/v3/media/landing-session.png"
-                    alt="Maquette validée Karanta V3 : une séance avec texte arabe, écoute, exercice et notes."
+                    alt="Aperçu de l’espace de lecture et de prise de notes."
                     width="213"
                     height="440"
                     loading="lazy"
@@ -760,11 +769,11 @@ export function Landing() {
               Où que vous soyez.
             </h2>
             <p>
-              Retrouvez les enseignements audio, organisés par village et
-              professeur. Écoutez et reprenez le fil à votre rythme.
+              Retrouvez prochainement les enseignements audio, organisés par village et
+              professeur.
             </p>
             <Cta href="/v3/majliss" light>
-              Écouter Majliss
+              Découvrir Majliss
             </Cta>
           </div>
         </section>
@@ -807,7 +816,7 @@ export function Landing() {
                 Explorer gratuitement <ArrowRight size={19} />
               </a>
             </div>
-            <small>La création de compte bêta nécessite une invitation.</small>
+            <small>La création d’un compte nécessite une invitation.</small>
           </div>
         </section>
       </main>
@@ -831,8 +840,8 @@ export function Landing() {
             </nav>
           </div>
           <div className="kl-footer-bottom">
-            <span>© Diakspora Karanta · Bêta</span>
-            <span>Visuels illustratifs · Enseignements vidéo réels</span>
+            <span>© Diakspora Karanta</span>
+            <span>Une initiative de transmission du savoir</span>
           </div>
         </div>
       </footer>

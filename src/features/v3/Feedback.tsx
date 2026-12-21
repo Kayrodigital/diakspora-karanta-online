@@ -70,7 +70,7 @@ export function Feedback() {
   if (!active) return null;
   return (
     <details className="betaFeedback">
-      <summary>Donner mon avis sur la bêta</summary>
+      <summary>Donner mon avis sur Karanta</summary>
       <p>
         Un problème, une idée ou une difficulté ? Votre retour est transmis à
         l’équipe Karanta.
@@ -175,7 +175,7 @@ export function FeedbackAdmin() {
   }, []);
   return (
     <section className="desk betaFeedbackAdmin">
-      <h2>Suivi de la bêta</h2>
+      <h2>Suivi des retours</h2>
       {data && (
         <>
           <p>

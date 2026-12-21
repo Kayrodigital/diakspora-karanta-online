@@ -150,3 +150,10 @@ PASS TypeScript ciblé et Chromium local avec réponses simulées pour les inter
 ## Suite
 
 Revue renforcée des permissions transverses avant pilote et L3 abonnements, ressources Premium et Stripe en mode test. Le lecteur public V3 reste filtré sur les ressources gratuites. La découverte et la lecture intégrales du catalogue payant seront traitées avec L3. Aucun déploiement en production.
+ 
+## L2.10.3 — Présentation publique, Tafsir (21 décembre 2026)
+- QA : import transactionnel de 135 épisodes de Tafsir du Coran (El Hadj Dalo Sylla Karamba Diaby), 5 chapitres par plages, 135 leçons/séances/ressources, 202 vidéos gratuites visibles du rôle anonyme. Ordre source préservé. Lecture effective des 135 liens à vérifier individuellement.
+- Interface : retrait des mentions internes, 4 cartes vidéo sur la landing, retrait du doublon fictif Tafsir, nom PWA public, accueil racine et indexation activés seulement dans le build production autorisé.
+- Script additif `ops/release/tafsir_import.sql` avec cible explicite : QA vérifiée ; exécution production après migration V3 seulement. Refus des collisions, pas de suppression. Source CSV conservée.
+- Production non modifiée : correctifs/rollback validés localement sur le Mac (Claude Code) non présents dans GitHub ; les réconcilier avec la branche des cours directs et disciplines, effectuer une nouvelle sauvegarde restaurée puis recette de la version complète. Pas de suppression de base ni de bascule avant ces contrôles.
+- Configuration à la bascule : identifiants des livres issus du véritable import (dont VITE_KARANTA_TAFSIR_ID), APP_URL et Auth redirect, domaine officiel, SMTP, contrôle des droits et préservation de l'ancienne interface.

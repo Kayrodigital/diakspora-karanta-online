@@ -5,7 +5,7 @@ function screen() {
   return <Majliss search={search} />;
 }
 export const Route = createFileRoute("/v3/majliss")({
-  head: () => ({ meta: [{ title: "Majliss · Karanta V3" }] }),
+  head: () => ({ meta: [{ title: "Majliss · Karanta" }] }),
   validateSearch: (raw: Record<string, unknown>): MajlissSearch => {
     const out: MajlissSearch = {};
     for (const key of ["village", "teacher", "recording"] as const) {

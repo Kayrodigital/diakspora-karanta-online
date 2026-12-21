@@ -91,7 +91,7 @@ export function Invitations() {
                 className="btn soft"
                 onClick={async () => {
                   const text =
-                    "Bienvenue dans la bêta gratuite de Karanta ! Ouvre " +
+                    "Bienvenue sur Karanta ! Ouvre " +
                     location.origin +
                     "/v3/connexion?invitation=1 et crée ton compte avec l’adresse invitée. Confirme l’e-mail, puis reconnecte-toi sur ce lien avant le " +
                     new Date(i.expires).toLocaleDateString("fr-FR") +

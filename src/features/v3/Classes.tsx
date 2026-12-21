@@ -619,7 +619,7 @@ export function Classes() {
     <div className="team classes24">
       <div className="teamHead">
         <div>
-          <small className="label">En classe · QA</small>
+          <small className="label">En classe</small>
           <h1>{g?.name || "Mes classes"}</h1>
           {g ? (
             <button onClick={() => enter("")}>← Mes classes</button>

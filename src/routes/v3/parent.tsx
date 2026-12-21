@@ -8,6 +8,6 @@ export const Route = createFileRoute("/v3/parent")({
     if (!access?.roles.includes("parent"))
       throw redirect({ to: "/v3/connexion", replace: true });
   },
-  head: () => ({ meta: [{ title: "Ma famille · Karanta V3" }] }),
+  head: () => ({ meta: [{ title: "Ma famille · Karanta" }] }),
   component: () => <PrivateSpace role="parent" />,
 });

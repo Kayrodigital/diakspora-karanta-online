@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import {
   ArrowRight,
   BookMarked,
@@ -20,6 +20,13 @@ import {
 } from "lucide-react";
 
 export const Route = createFileRoute("/")({
+  beforeLoad: () => {
+    if (import.meta.env.VITE_KARANTA_V3_RELEASE === "production" &&
+        import.meta.env.VITE_VERCEL_ENV === "production" &&
+        (typeof window === "undefined" || window.location.hostname === "karanta.diakspora.com")) {
+      throw redirect({ to: "/presentation" });
+    }
+  },
   component: Home,
   head: () => ({
     meta: [

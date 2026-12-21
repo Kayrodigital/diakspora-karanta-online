@@ -105,14 +105,14 @@ export function TeacherQueue() {
       : window.prompt("Motif du retour à l’administration");
     if (
       approve
-        ? !window.confirm("Valider et appliquer cette modification en QA ?")
+        ? !window.confirm("Valider et appliquer cette modification ?")
         : !reason?.trim()
     )
       return;
     lock(true);
     try {
       await adminCall(approve ? "approve" : "reject", { id: q.id, reason });
-      say(approve ? "Modification appliquée en QA." : "Proposition retournée.");
+      say(approve ? "Modification appliquée." : "Proposition retournée.");
       await load();
       void cache.invalidateQueries({ queryKey: ["v3", "public"] });
     } catch (e) {
@@ -236,7 +236,7 @@ function Editor({
               p.tier &&
               p.tier !== node.tier &&
               !window.confirm(
-                "Droits vérifiés pour ce changement en QA ? Les anciens accès individuels seront révoqués.",
+                "Droits vérifiés pour ce changement ? Les anciens accès individuels seront révoqués.",
               )
             )
               return;
@@ -359,7 +359,7 @@ function Catalog({
             Nom
             <input name="title" dir="auto" required minLength={2} maxLength={120} />
           </label>
-          <button className="btn soft">Enregistrer en QA</button>
+          <button className="btn soft">Enregistrer</button>
         </form>
         <form
           className="adLine"
@@ -672,7 +672,7 @@ export function Admin() {
     if (busy) return false;
     if (
       op !== "list" &&
-      !window.confirm(op === "role" && p.role === "learner" && p.status === "suspended" ? "Suspendre le rôle élève et révoquer ses accès Premium individuels en QA ?" : "Confirmer cette action dans Karanta QA ?")
+      !window.confirm(op === "role" && p.role === "learner" && p.status === "suspended" ? "Suspendre le rôle élève et révoquer ses accès Premium individuels ?" : "Confirmer cette action dans Karanta ?")
     )
       return false;
     lock(true);
@@ -747,7 +747,7 @@ export function Admin() {
     <div className="team ad">
       <div className="teamHead">
         <div>
-          <small className="label">Karanta · QA</small>
+          <small className="label">Administration</small>
           <h1>Administration</h1>
           <button
             onClick={() => void authClient.auth.signOut({ scope: "local" })}

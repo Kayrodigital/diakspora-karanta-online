@@ -199,7 +199,7 @@ export function Login() {
   }
   return (
     <Simple title={mode === "login" ? "Connexion" : modes[mode]} img="I08">
-      <small className="label">Bêta gratuite · Karanta</small>
+      <small className="label">Bienvenue sur Karanta</small>
       {mode !== "reset" && (
         <div className="betaModes">
           {(["login", "signup"] as const).map((m) => (

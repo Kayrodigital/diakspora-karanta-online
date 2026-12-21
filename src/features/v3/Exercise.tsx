@@ -325,8 +325,7 @@ export function Exercise({ profile, id }: { profile?: string; id: string }) {
       <small className="label">Entraînement · Autocorrection</small>
       <h2>Exercices de la séance</h2>
       <p className="practiceNote">
-        Pour t’entraîner, sans modifier la validation de la séance. Contenus de
-        recette à relire.
+        Pour t’entraîner, sans modifier la validation de la séance.
       </p>
       {error ? (
         <div role="alert">

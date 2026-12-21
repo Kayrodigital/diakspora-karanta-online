@@ -15,7 +15,7 @@ export const Route = createFileRoute("/presentation")({
         content:
           "Découvrez Karanta, l’académie en ligne d’arabe et de sciences islamiques. Cours vidéo, parcours d’apprentissage et enseignements audio.",
       },
-      { name: "robots", content: "noindex,nofollow" },
+      { name: "robots", content: import.meta.env.VITE_KARANTA_V3_RELEASE === "production" && import.meta.env.VITE_VERCEL_ENV === "production" ? "index,follow" : "noindex,nofollow" },
       { name: "theme-color", content: "#0a3026" },
     ],
   }),

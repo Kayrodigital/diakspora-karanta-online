@@ -113,7 +113,7 @@ function FreeLesson() {
         image="I09"
       />
       <section className="sheet">
-        <div className="badges">En solo　 |　 Débutant　 |　 Essai gratuit</div>
+        <div className="badges">En solo　 |　 Débutant　 |　 Découverte gratuite</div>
         <h2>Ce que vous allez apprendre</h2>
         <p>
           Repérez où se trouve un objet dans une phrase en arabe. Écoutez, lisez
@@ -165,7 +165,7 @@ function QASession({
     <>
       <Top title={session.title} back={"cours/" + book.id} tag={book.title} />
       <section className="sheet">
-        <small className="label">Supabase QA · Accès visiteur</small>
+        <small className="label">Accès visiteur</small>
         <p>
           {chapter.title} › {lesson.title}
         </p>
@@ -245,13 +245,13 @@ export function Catalogue({
     <div className="qaInfo">
       <span role="status">
         {state === "error"
-          ? "QA indisponible. Les essais restent utilisables."
+          ? "Catalogue momentanément indisponible."
           : state === "loading"
-            ? "Chargement du catalogue QA…"
-            : "Catalogue QA"}
+            ? "Chargement du catalogue…"
+            : "Catalogue des cours"}
       </span>
       <button
-        aria-label="Actualiser le catalogue QA"
+        aria-label="Actualiser le catalogue"
         disabled={state === "loading"}
         onClick={refresh}
       >
@@ -275,7 +275,7 @@ export function Catalogue({
               <Top title={b.title} tag={d.name} />
               <section className="sheet">
                 <small className="label">
-                  Supabase QA · {b.level || "Découverte"}
+                  {b.level || "Découverte"}
                 </small>
                 <p>{b.description}</p>
                 {b.chapters.length === 0 && (
@@ -434,7 +434,7 @@ export function Catalogue({
                         (b.id === akhdari ? " · En diakanké" : "") +
                         (sequence(b).some((x) => x.lesson_resources.length)
                           ? " · Gratuit"
-                          : " · Recette")
+                          : " · À découvrir")
                       }
                       img={
                         b.id === akhdari
@@ -450,7 +450,7 @@ export function Catalogue({
                   );
                 }),
               )}
-              <h2>Essais et découvertes</h2>
+              <h2>Découvrir les bases</h2>
               <Card
                 to="decouverte"
                 title="Comprendre une phrase"
@@ -460,7 +460,7 @@ export function Catalogue({
                     ? "Terminée · Revoir"
                     : read("status")
                       ? "Reprendre · En solo"
-                      : "Essai gratuit · En solo"
+                      : "Découverte gratuite · En solo"
                 }
                 img="I09"
                 glyph="فِي"
@@ -469,24 +469,12 @@ export function Catalogue({
                 <Card
                   to="alphabet"
                   title="Alphabet arabe"
-                  detail="Initiation · Essai"
+                  detail="Initiation"
                   tag="Lecture"
                   img="I08"
                   glyph="ب"
                 />
               </div>
-              {mode === 0 && (
-                <>
-                  <Card
-                    to="livre2"
-                    title="Tafsir du Coran"
-                    tag="Tafsir"
-                    detail="Lecture commentée · À venir"
-                    img="I03"
-                    glyph="تَفْسِير"
-                  />
-                </>
-              )}
             </>
           ) : (
             <>
@@ -543,4 +531,3 @@ export function CataloguePage({ page }: { page: string }) {
     />
   );
 }
-

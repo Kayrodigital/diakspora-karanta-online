@@ -46,7 +46,7 @@ export function Shell() {
         <MajlissMini detailId={page === "majliss" ? detailId : null} />
         <div className="wrap"><Feedback /></div>
         <footer>
-          Karanta V3 · Catalogue QA · Suivi connecté
+          Diakspora Karanta
           {page === "seance" ? " · Voix de synthèse" : ""}
         </footer>
       </div>

@@ -384,7 +384,7 @@ export function NotificationBell({ page }: { page: string }) {
               <strong>Notifications push PWA</strong>
               <p>
                 En préparation. Aucun envoi en arrière-plan ni demande
-                d’autorisation en QA.
+                d’autorisation.
               </p>
             </section>
             <div className="notificationActions">
