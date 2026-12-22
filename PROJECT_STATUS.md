@@ -202,3 +202,10 @@ Revue renforcée des permissions transverses avant pilote et L3 abonnements, res
 - Diagnostic : aucun certificat TLS Karanta dans l'inventaire Vercel. Certificat émis pour karanta.diakspora.com avec renouvellement automatique. DNS confirmé valide et déploiement READY.
 - Vérification réelle anonyme via navigateur sur le domaine officiel : accueil /presentation, catalogue /v3/apprendre (4 formations, 202 séances vidéo gratuites), livre Nahou, première séance et écran de connexion accessibles en HTTPS.
 - Verdict : ouverture aux premiers testeurs autorisée ; authentification réelle, SMTP/Brevo et téléphones physiques restent à contrôler. La landing contient une mention « Trois formations » à harmoniser avec les quatre cartes affichées.
+
+## 2026-12-22 — Consolidation Supabase Free
+
+- Sauvegarde QA locale confirmée par le propriétaire ; projet QA mis en pause et vérifié.
+- Ancien projet karanta-nouveau réactivé temporairement pour inventaire ; contenus pédagogiques et fichiers audio présents. Remis en pause, aucune suppression avant archivage distinct.
+- Réactivation de Sabougnouma demandée et acceptée ; le projet est en cours de démarrage au dernier contrôle.
+- Projet Karanta production inchangé et actif ; aucun changement de configuration ou de code de production.
