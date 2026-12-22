@@ -189,3 +189,10 @@ Revue renforcée des permissions transverses avant pilote et L3 abonnements, res
 - **Accès public en attente :** le DNS externe du sous-domaine pointe encore vers l'ancien hébergement. Corriger uniquement cet enregistrement, puis vérifier HTTPS, accueil, catalogue et parcours de connexion sur le domaine officiel. Aucun projet ni contenu supprimé.
 - Partage manuel des invitations maintenu jusqu'à la preuve d'un envoi réel. SMTP/Brevo et téléphones physiques restent à tester avant élargissement de la bêta.
 - Verdict : migration et déploiement réussis ; ouverture publique non validée tant que le DNS n'est pas corrigé et le domaine vérifié.
+
+## 2026-12-22 — Rattachement DNS
+
+- Zone N0C du seul sous-domaine karanta.diakspora.com : remplacement de l'ancienne adresse A par les deux IPv4 recommandées par Vercel, 216.150.1.1 et 216.150.16.1, TTL 300. Ancienne valeur 146.88.232.18 (TTL 14400), conservée comme référence de retour DNS.
+- CNAME non utilisé pour préserver les MX, TXT et NS coexistants. Aucun autre enregistrement ni hébergement modifié.
+- Vercel confirme les deux adresses, domaine vérifié, aucun conflit et misconfigured=false. Alias associé au déploiement V3 de production.
+- Premier accès HTTPS depuis le navigateur : erreur protocole HTTP/2. Vérification réelle de l'accueil et du catalogue encore à effectuer avant diffusion du lien aux testeurs.
