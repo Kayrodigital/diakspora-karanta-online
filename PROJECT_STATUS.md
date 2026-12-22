@@ -196,3 +196,9 @@ Revue renforcée des permissions transverses avant pilote et L3 abonnements, res
 - CNAME non utilisé pour préserver les MX, TXT et NS coexistants. Aucun autre enregistrement ni hébergement modifié.
 - Vercel confirme les deux adresses, domaine vérifié, aucun conflit et misconfigured=false. Alias associé au déploiement V3 de production.
 - Premier accès HTTPS depuis le navigateur : erreur protocole HTTP/2. Vérification réelle de l'accueil et du catalogue encore à effectuer avant diffusion du lien aux testeurs.
+
+## 2026-12-22 — HTTPS et ouverture de la bêta
+
+- Diagnostic : aucun certificat TLS Karanta dans l'inventaire Vercel. Certificat émis pour karanta.diakspora.com avec renouvellement automatique. DNS confirmé valide et déploiement READY.
+- Vérification réelle anonyme via navigateur sur le domaine officiel : accueil /presentation, catalogue /v3/apprendre (4 formations, 202 séances vidéo gratuites), livre Nahou, première séance et écran de connexion accessibles en HTTPS.
+- Verdict : ouverture aux premiers testeurs autorisée ; authentification réelle, SMTP/Brevo et téléphones physiques restent à contrôler. La landing contient une mention « Trois formations » à harmoniser avec les quatre cartes affichées.
