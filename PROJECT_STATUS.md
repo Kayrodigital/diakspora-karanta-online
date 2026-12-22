@@ -207,5 +207,5 @@ Revue renforcée des permissions transverses avant pilote et L3 abonnements, res
 
 - Sauvegarde QA locale confirmée par le propriétaire ; projet QA mis en pause et vérifié.
 - Ancien projet karanta-nouveau réactivé temporairement pour inventaire ; contenus pédagogiques et fichiers audio présents. Remis en pause, aucune suppression avant archivage distinct.
-- Réactivation de Sabougnouma demandée et acceptée ; le projet est en cours de démarrage au dernier contrôle.
+- Sabougnouma réactivé et ACTIVE_HEALTHY ; test SQL SELECT 1 réussi. Les deux projets historiques sont INACTIVE.
 - Projet Karanta production inchangé et actif ; aucun changement de configuration ou de code de production.
